@@ -1,0 +1,164 @@
+import flet as ft
+from apptimer import AppTimer
+from helpers import format_time, match_time_format
+
+
+class TimerCard(ft.Card):
+    def __init__(
+        self,
+        page: ft.Page,
+        duration: float,
+        timer: AppTimer,
+        parent: ft.Control | None = None,
+        **kwargs,
+    ):
+        super().__init__(**kwargs)
+        self.page = page
+        self.duration = duration  # seconds
+        self.remaining = duration
+        self.running = False
+        self.timer = timer
+        self.parent = parent
+        self._dp = 1
+
+        self.display = ft.Text(
+            value=format_time(self.remaining, decimal_places=self._dp), size=24
+        )
+        self.start_pause_button = ft.ElevatedButton(
+            "Start", on_click=self.start_pause, width=69
+        )
+        self.reset_button = ft.ElevatedButton("Reset", on_click=self.reset, width=65)
+        self.delete_button = ft.ElevatedButton(
+            "Delete", on_click=self.on_delete, width=65
+        )
+        self.content = ft.Row(
+            [
+                self.display,
+                self.start_pause_button,
+                self.reset_button,
+                self.delete_button,
+            ],
+            alignment=ft.MainAxisAlignment.CENTER,
+        )
+        self._last_update = self.timer.time()
+        self._subscribed = False
+
+    def did_mount(self):
+        self.start_pause_button.focus()
+        self.update()
+
+    def start_pause(self, e):
+        if self.running:  # Pause timer
+            self.running = False
+            self.start_pause_button.text = "Resume"
+            self.update()
+            self.unsubscribe_timer()
+        else:  # Start timer
+            self.running = True
+            self.start_pause_button.text = "Pause"
+            self._last_update = self.timer.time()
+            if not self._subscribed:
+                self.timer.subscribe(self.update_timer)
+                self._subscribed = True
+            self.update()
+
+    def update_timer(self):
+        if self.running and self.remaining > 0:
+            now = self.timer.time()
+            elapsed = now - self._last_update
+            self.remaining -= elapsed
+            self._last_update = now
+            self.display.value = format_time(self.remaining, decimal_places=self._dp)
+            self.update()
+            if self.remaining <= 0:
+                self.display.value = "Time's up!"
+                self.running = False
+                self.start_pause_button.disabled = True
+                self.update()
+                self.unsubscribe_timer()
+
+    def reset(self, e):
+        self.running = False
+        self.remaining = self.duration
+        self.display.value = format_time(self.remaining, decimal_places=self._dp)
+        self.start_pause_button.text = "Start"
+        self.start_pause_button.disabled = False
+        self.update()
+        self.unsubscribe_timer()
+
+    def on_delete(self, e):
+        self.unsubscribe_timer()
+        if type(self.parent) is TimerView:
+            self.parent.delete_timer(self)
+        else:
+            self.visible = False
+            self.page.update()  # type: ignore
+
+    def unsubscribe_timer(self):
+        if self._subscribed:
+            self.timer.unsubscribe(self.update_timer)
+            self._subscribed = False
+
+
+class TimerView(ft.Container):
+    def __init__(self, page: ft.Page, timer, **kwargs):
+        super().__init__(**kwargs)
+        self.page = page
+        self.expand = True
+        self.timer = timer
+        self.timers = ft.Column([], alignment=ft.MainAxisAlignment.START)
+        self.duration_input = ft.TextField(
+            label="Duration (seconds)", width=200, on_submit=self.add_timer, value=""
+        )
+        self.add_button = ft.ElevatedButton("Add Timer", on_click=self.add_timer)
+        self.content = ft.Column(
+            [
+                # ft.Text("Timers", size=24),
+                ft.Row([self.duration_input, self.add_button]),
+                self.timers,
+            ],
+            alignment=ft.MainAxisAlignment.START,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            expand=True,
+        )
+
+    def add_timer(self, e):
+        value = self.duration_input.value.strip()  # type: ignore
+        seconds = match_time_format(value)
+        if seconds is None or seconds <= 0:
+            self.duration_input.error_text = "Invalid format. Use s, m:s, or h:m:s."
+            self.duration_input.focus()
+            self.duration_input.update()
+            return
+        self.duration_input.error_text = None
+        timer = TimerCard(self.page, seconds, self.timer)  # type: ignore
+        self.timers.controls.append(timer)
+        self.duration_input.value = ""
+        self.update()
+
+    def delete_timer(self, timer):
+        if timer in self.timers.controls:
+            self.timers.controls.remove(timer)
+            self.update()
+
+    def will_unmount(self):
+        for timer in self.timers.controls:
+            if type(timer) is TimerCard:
+                timer.unsubscribe_timer()
+
+
+if __name__ == "__main__":
+    # Test some timecards
+    from apptimer import AppTimer
+
+    def main(page: ft.Page):
+        page.window.width = 400
+        timer = AppTimer()
+        timer.start()
+        page.add(
+            TimerCard(page, 60, timer),
+            TimerCard(page, 60 * 5, timer),
+            TimerCard(page, 123, timer),
+        )
+
+    ft.app(target=main)

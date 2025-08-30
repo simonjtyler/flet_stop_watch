@@ -1,43 +1,46 @@
 import flet as ft
+from homeview import HomeView
+from stopwatchview import StopwatchView
+from timerview import TimerView
+from apptimer import AppTimer
+import logging
 
 
 class StopWatch_App(ft.Container):
-    def __init__(self, page: ft.Page):
-        super().__init__()
-        ## Initialize the GUI ##
+    def __init__(self, page: ft.Page, timer, **kwargs):
+        super().__init__(**kwargs)
         self.page: ft.Page = page
+        self.height = 600  # need constraint for scroll bars in other pages
+        self.padding = ft.padding.only(bottom=60)  # Adjusted to match navbar height
+        self.timer = timer
 
         # Each view needs to be defined here, put in the app_views list,
         # and, if accessed from the navbar, set reference put in the data dict
-        self.home_view = ft.Column(
-            [ft.Text("World Clock"), ft.Icon(ft.Icons.HOME)], visible=True
-        )
-        self.stopwatch_view = ft.Column(
-            [ft.Text("Stop Watch!"), ft.Icon(ft.Icons.ACCESS_TIME)], visible=False
-        )
-        self.timer_view = ft.Column(
-            [ft.Text("Timer!"), ft.Icon(ft.Icons.TIMER)], visible=False
-        )
+        self.home_view = HomeView(page, timer, visible=True)
+        self.stopwatch_view = StopwatchView(page, timer, visible=False)
+        self.timer_view = TimerView(page, timer, visible=False)
         self.app_views = [self.home_view, self.stopwatch_view, self.timer_view]
-        self.page.add(ft.Row(self.app_views, width=page.window.width))
+        self.content = ft.Row(self.app_views, width=page.window.width)
 
         self.page.navigation_bar = ft.NavigationBar(
             destinations=[
                 ft.NavigationBarDestination(
                     icon=ft.Icons.ACCESS_TIME,
-                    selected_icon=ft.Icons.ACCESS_TIME_FILLED,
-                    label="World Clock",
+                    selected_icon=ft.Icon(ft.Icons.ACCESS_TIME, color=ft.Colors.BLUE),
+                    label="Clock",
                     data={"view": self.home_view},
                 ),
                 ft.NavigationBarDestination(
                     icon=ft.Icons.TIMER_OUTLINED,
-                    selected_icon=ft.Icons.TIMER,
+                    selected_icon=ft.Icon(
+                        ft.Icons.TIMER_OUTLINED, color=ft.Colors.BLUE
+                    ),
                     label="Stopwatch",
                     data={"view": self.stopwatch_view},
                 ),
                 ft.NavigationBarDestination(
-                    icon=ft.Icons.TIMELAPSE_OUTLINED,
-                    selected_icon=ft.Icons.TIMELAPSE,
+                    icon=ft.Icons.TIMELAPSE,
+                    selected_icon=ft.Icon(ft.Icons.TIMELAPSE, color=ft.Colors.BLUE),
                     label="Timer",
                     data={"view": self.timer_view},
                 ),
@@ -81,16 +84,25 @@ class StopWatch_App(ft.Container):
             self.page.appbar.title.value = title  # type: ignore
             self.page.update()
         except (ValueError, TypeError, TypeError) as error:
-            print(f"Error handling navbar selection, {e.control=}, {error=}")
+            logging.error(f"Error handling navbar selection, {e.control=}, {error=}")
             return
 
 
 def main(page: ft.Page):
     page.title = "Stop Watch - Demo"
     page.window.width = 500
+    page.window.max_width = 1000
+    page.window.min_width = 255
     # page.window.icon = "assets/icon.png"
 
-    page.add(StopWatch_App(page))
+    timer = AppTimer(interval_ms=5)  # fast, but makes stopwatch look cool!
+    timer.start()
+
+    def on_app_close(e):
+        timer.stop()
+
+    page.on_close = on_app_close
+    page.add(StopWatch_App(page, timer))
 
 
 ft.app(target=main, view=ft.AppView.FLET_APP)
