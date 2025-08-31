@@ -5,7 +5,7 @@ description = ""
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
-    { name = "Simon Tyler", email = "@gmail.com" }
+    { name = "Simon Tyler", email = "" }
 ]
 dependencies = [
   "flet==0.28.3"
@@ -21,10 +21,10 @@ org = "com.mycompany"
 product = "Stopwatch Demo"
 
 # company name to display in about app dialogs
-company = "Flet"
+company = "Prospective Divide"
 
 # copyright text to display in about app dialogs
-copyright = "Copyright (C) 2025 by Flet"
+copyright = "Copyright (C) 2025 by Simon Tyler"
 
 [tool.flet.app]
 path = "src"

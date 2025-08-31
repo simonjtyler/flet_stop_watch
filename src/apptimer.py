@@ -2,6 +2,8 @@ import threading
 import time
 import logging
 
+logging.basicConfig(level=logging.ERROR)
+
 
 class AppTimer:
     def __init__(self, interval_ms=100):
@@ -29,12 +31,13 @@ class AppTimer:
 
     def time(self):
         """Return the current time in seconds since the epoch.
-        Just a convenience wrapper around time.time() - saves an import!"""
+        Just a convenience wrapper around time.time() - saves some imports!"""
         return time.time()
 
     def _run(self):
         while self._running:
-            for callback in list(self._subscribers):
+            for callback in self._subscribers:
+                logging.info(f"Timer callback for: {callback.__self__}")
                 try:
                     callback()
                 except Exception as e:

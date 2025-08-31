@@ -92,10 +92,10 @@ def main(page: ft.Page):
     page.title = "Stop Watch - Demo"
     page.window.width = 500
     page.window.max_width = 1000
-    page.window.min_width = 255
+    page.window.min_width = 370
     # page.window.icon = "assets/icon.png"
 
-    timer = AppTimer(interval_ms=5)  # fast, but makes stopwatch look cool!
+    timer = AppTimer(interval_ms=7)  # fast, but makes stopwatch look cool!
     timer.start()
 
     def on_app_close(e):

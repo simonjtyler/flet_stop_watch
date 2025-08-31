@@ -16,6 +16,9 @@ class HomeView(ft.Container):
         )
         self._subscribed = False
 
+    def __str__(self) -> str:
+        return f"HomeView id={id(self)}, {self.visible=}"
+
     def did_mount(self):
         if not self._subscribed:
             self.timer.subscribe(self.update_time)

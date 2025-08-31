@@ -31,17 +31,31 @@ class TimerCard(ft.Card):
         self.delete_button = ft.ElevatedButton(
             "Delete", on_click=self.on_delete, width=65
         )
-        self.content = ft.Row(
-            [
-                self.display,
-                self.start_pause_button,
-                self.reset_button,
-                self.delete_button,
-            ],
-            alignment=ft.MainAxisAlignment.CENTER,
+        self.content = ft.Container(
+            ft.Row(
+                [
+                    self.display,
+                    self.start_pause_button,
+                    self.reset_button,
+                    self.delete_button,
+                ],
+                alignment=ft.MainAxisAlignment.CENTER,
+            ),
+            padding=ft.padding.only(left=2),
         )
         self._last_update = self.timer.time()
         self._subscribed = False
+
+    def __str__(self) -> str:
+        return f"TimerCard id={id(self)}, {self.remaining=}, {self.running=}, {self.visible=}"
+
+    @property
+    def visible(self):
+        return self.parent.visible if self.parent else False
+
+    @visible.setter
+    def visible(self, value: bool | None):
+        pass  # Read-only, controlled by parent
 
     def did_mount(self):
         self.start_pause_button.focus()
@@ -90,9 +104,13 @@ class TimerCard(ft.Card):
         self.unsubscribe_timer()
         if type(self.parent) is TimerView:
             self.parent.delete_timer(self)
-        else:
-            self.visible = False
-            self.page.update()  # type: ignore
+        else:  # Not running inside a TimerView
+            try:
+                assert self.page is not None and self.page.controls is not None
+                self.page.controls.remove(self)
+                self.page.update()
+            except ValueError as e:
+                print(f"Error occurred while deleting timer: {e}")
 
     def unsubscribe_timer(self):
         if self._subscribed:
@@ -126,7 +144,7 @@ class TimerView(ft.Container):
         value = self.duration_input.value.strip()  # type: ignore
         seconds = match_time_format(value)
         if seconds is None or seconds <= 0:
-            self.duration_input.error_text = "Invalid format. Use s, m:s, or h:m:s."
+            self.duration_input.error_text = "Expecting positive s, m:s, or h:m:s"
             self.duration_input.focus()
             self.duration_input.update()
             return

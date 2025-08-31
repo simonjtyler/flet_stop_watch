@@ -67,6 +67,9 @@ class StopwatchView(ft.Container):
         self._subscribed = False
         self._last_update = timer.time()
 
+    def __str__(self) -> str:
+        return f"StopwatchView id={id(self)}, {self.elapsed=}, {self.running=}, {self.visible=}"
+
     def did_mount(self):
         if not self._subscribed:
             self.timer.subscribe(self._timer_tick)
