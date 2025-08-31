@@ -6,4 +6,4 @@
 [x] Add custom icons
 [ ] Replace threads with async/await to enable web builds
 [ ] Add alarms for timers
-[ ] Delete timer not working on Android!
+[x] Delete timer not working - Fix!

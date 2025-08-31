@@ -1,3 +1,4 @@
+from __future__ import annotations
 import flet as ft
 from apptimer import AppTimer
 from helpers import format_time, match_time_format
@@ -6,19 +7,22 @@ from helpers import format_time, match_time_format
 class TimerCard(ft.Card):
     def __init__(
         self,
-        page: ft.Page,
         duration: float,
         timer: AppTimer,
-        parent: ft.Control | None = None,
+        *,
+        running: bool = False,
+        remaining: float | None = None,
+        view: TimerView | None = None,
+        page: ft.Page | None = None,
         **kwargs,
     ):
         super().__init__(**kwargs)
-        self.page = page
         self.duration = duration  # seconds
-        self.remaining = duration
-        self.running = False
+        self.remaining = remaining if remaining and remaining > 0 else duration
+        self.running = running
         self.timer = timer
-        self.parent = parent
+        self._view = view
+        self.page = page
         self._dp = 1
 
         self.display = ft.Text(
@@ -47,7 +51,7 @@ class TimerCard(ft.Card):
         self._subscribed = False
 
     def __str__(self) -> str:
-        return f"TimerCard id={id(self)}, {self.remaining=}, {self.running=}, {self.visible=}"
+        return f"TimerCard({self.duration}, running={self.running}, visible={self.visible})"
 
     @property
     def visible(self):
@@ -59,9 +63,12 @@ class TimerCard(ft.Card):
 
     def did_mount(self):
         self.start_pause_button.focus()
+        if self.running:
+            self.running = False  # it will be switched back!
+            self.start_pause(None)
         self.update()
 
-    def start_pause(self, e):
+    def start_pause(self, e: ft.ControlEvent | None):
         if self.running:  # Pause timer
             self.running = False
             self.start_pause_button.text = "Resume"
@@ -102,15 +109,15 @@ class TimerCard(ft.Card):
 
     def on_delete(self, e):
         self.unsubscribe_timer()
-        if type(self.parent) is TimerView:
-            self.parent.delete_timer(self)
+        if type(self._view) is TimerView:
+            self._view.delete_timer(self)
         else:  # Not running inside a TimerView
             try:
                 assert self.page is not None and self.page.controls is not None
                 self.page.controls.remove(self)
                 self.page.update()
             except ValueError as e:
-                print(f"Error occurred while deleting timer: {e}")
+                raise e
 
     def unsubscribe_timer(self):
         if self._subscribed:
@@ -126,7 +133,7 @@ class TimerView(ft.Container):
         self.timer = timer
         self.timers = ft.Column([], alignment=ft.MainAxisAlignment.START)
         self.duration_input = ft.TextField(
-            label="Duration (seconds)", width=200, on_submit=self.add_timer, value=""
+            label="Duration (seconds)", expand=True, on_submit=self.add_timer, value=""
         )
         self.add_button = ft.ElevatedButton("Add Timer", on_click=self.add_timer)
         self.content = ft.Column(
@@ -140,6 +147,9 @@ class TimerView(ft.Container):
             expand=True,
         )
 
+    def __str__(self) -> str:
+        return f"TimerView: timers={self.timers.controls}"
+
     def add_timer(self, e):
         value = self.duration_input.value.strip()  # type: ignore
         seconds = match_time_format(value)
@@ -149,7 +159,7 @@ class TimerView(ft.Container):
             self.duration_input.update()
             return
         self.duration_input.error_text = None
-        timer = TimerCard(self.page, seconds, self.timer)  # type: ignore
+        timer = TimerCard(duration=seconds, timer=self.timer, view=self)  # type: ignore
         self.timers.controls.append(timer)
         self.duration_input.value = ""
         self.update()
@@ -174,9 +184,9 @@ if __name__ == "__main__":
         timer = AppTimer()
         timer.start()
         page.add(
-            TimerCard(page, 60, timer),
-            TimerCard(page, 60 * 5, timer),
-            TimerCard(page, 123, timer),
+            TimerCard(60, timer, page=page),
+            TimerCard(60 * 5, timer, page=page),
+            TimerCard(123, timer, page=page, running=True),
         )
 
     ft.app(target=main)
