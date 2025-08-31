@@ -93,7 +93,7 @@ def main(page: ft.Page):
     page.window.width = 500
     page.window.max_width = 1000
     page.window.min_width = 370
-    # page.window.icon = "assets/icon.png"
+    page.window.icon = "assets/icon.ico"
 
     timer = AppTimer(interval_ms=7)  # fast, but makes stopwatch look cool!
     timer.start()
