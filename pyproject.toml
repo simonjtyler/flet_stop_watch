@@ -1,7 +1,7 @@
 [project]
 name = "stop-watch"
 version = "0.1.0"
-description = ""
+description = "Simple clock app with stopwatch and timers built with Flet"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
@@ -21,7 +21,7 @@ org = "com.mycompany"
 product = "Stopwatch Demo"
 
 # company name to display in about app dialogs
-company = "Prospective Divide"
+company = "Proceptual Divide"
 
 # copyright text to display in about app dialogs
 copyright = "Copyright (C) 2025 by Simon Tyler"
