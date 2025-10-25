@@ -5,6 +5,8 @@ from helpers import format_time, match_time_format
 
 
 class TimerCard(ft.Card):
+    ""
+
     def __init__(
         self,
         duration: float,
@@ -108,6 +110,7 @@ class TimerCard(ft.Card):
         self.unsubscribe_timer()
 
     def on_delete(self, e):
+        """Handle deletion of this timer card."""
         self.unsubscribe_timer()
         if type(self._view) is TimerView:
             self._view.delete_timer(self)

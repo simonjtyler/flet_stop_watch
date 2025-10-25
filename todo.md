@@ -7,3 +7,8 @@
 [ ] Replace threads with async/await to enable web builds
 [ ] Add alarms for timers
 [x] Delete timer not working - Fix!
+- Android: 
+  [ ] Fix icon to be large one! 
+  [ ] Make keyboard numeric when adding timers
+- Windows:
+  [ ] Fix icon to be large one in File Explorer and Taskbar, but small one in app icon
