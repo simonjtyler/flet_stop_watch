@@ -13,7 +13,8 @@ dependencies = [
 
 [tool.flet]
 # org name in reverse domain name notation, e.g. "com.mycompany".
-# Combined with project.name to build bundle ID for iOS and Android apps
+# Combined with project.name to build bundle ID for iOS and Android apps.
+# Change this in your own copy: a phone treats two apps with the same ID as one app.
 org = "com.mycompany"
 
 # project display name that is used as an app title on Android and iOS home screens,

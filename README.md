@@ -50,7 +50,7 @@ pip install "flet[all]==1.2.0"
 flet run
 ```
 
-For the other commands on this page, leave out `uv run`.
+For the other `flet` and `python` commands on this page, leave out `uv run`.
 
 ### More help
 
@@ -76,6 +76,8 @@ After changing one, make the icon files in `src/assets` again with:
 ```
 uv run icons/make_icons.py
 ```
+
+Without uv, use `pip install pillow resvg-py` and then `python icons/make_icons.py`.
 
 ## Run the tests
 
