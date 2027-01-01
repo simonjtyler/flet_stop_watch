@@ -1,9 +1,13 @@
+"""The stopwatch page, with its list of laps."""
+
 import flet as ft
 from helpers import format_time
 from timekeeping import Stopwatch
 
 
 class LapCard(ft.Card):
+    """Shows one lap time, with a button to delete it."""
+
     def __init__(self, lap_time, on_delete, **kwargs):
         super().__init__(**kwargs)
         self.lap_time = lap_time
@@ -22,10 +26,13 @@ class LapCard(ft.Card):
         )
 
     def delete(self, e):
+        """Ask the stopwatch page to remove this card."""
         self.on_delete(self)
 
 
 class StopwatchView(ft.Container):
+    """Shows a stopwatch, its buttons and the recorded laps."""
+
     def __init__(self, page: ft.Page, timer, **kwargs):
         super().__init__(**kwargs)
         self.page = page
@@ -70,20 +77,24 @@ class StopwatchView(ft.Container):
         return f"StopwatchView id={id(self)}, {self.stopwatch.elapsed=}, {self.stopwatch.running=}, {self.visible=}"
 
     def did_mount(self):
+        """Start the updates. Flet calls this when the view is added to the page."""
         if not self._subscribed:
             self.timer.subscribe(self._timer_tick)
             self._subscribed = True
         self.update()
 
     def _timer_tick(self):
+        """Redraw the time. AppTimer calls this about 30 times a second."""
         if self.stopwatch.running and self.visible:
             self._show_elapsed()
             self.elapsed_time_display.update()
 
     def _show_elapsed(self):
+        """Put the elapsed time in the display, ready for the next update."""
         self.elapsed_time_display.value = format_time(self.stopwatch.elapsed)
 
     def start_stop(self, e: ft.ControlEvent):
+        """Start or stop the stopwatch, and enable the buttons that now make sense."""
         if not self.stopwatch.running:  # START
             self.stopwatch.start()
             self.lap_button.disabled = False
@@ -99,6 +110,7 @@ class StopwatchView(ft.Container):
         self.update()
 
     def record_lap(self, e: ft.ControlEvent):
+        """Add the current time to the list of laps."""
         lap_time = format_time(self.stopwatch.elapsed)
         lap_card = LapCard(lap_time, self.delete_lap)
         self.laps_display.controls.append(lap_card)
@@ -106,6 +118,7 @@ class StopwatchView(ft.Container):
         self.update()
 
     def delete_lap(self, lap_card):
+        """Remove a lap, and the heading too if it was the last one."""
         if lap_card in self.laps_display.controls:
             self.laps_display.controls.remove(lap_card)
             if not self.laps_display.controls:
@@ -113,6 +126,7 @@ class StopwatchView(ft.Container):
             self.update()
 
     def reset(self, e: ft.ControlEvent):
+        """Go back to zero and clear the laps."""
         self.stopwatch.reset()
         self._show_elapsed()
         self.laps_display.controls.clear()
@@ -123,6 +137,7 @@ class StopwatchView(ft.Container):
         self.update()
 
     def will_unmount(self):
+        """Stop the updates. Flet calls this before the view is removed."""
         if self._subscribed:
             self.timer.unsubscribe(self._timer_tick)
             self._subscribed = False

@@ -1,3 +1,5 @@
+"""Starts the app and puts the three pages together."""
+
 import flet as ft
 from homeview import HomeView
 from stopwatchview import StopwatchView
@@ -7,6 +9,12 @@ import logging
 
 
 class StopWatch_App(ft.Container):
+    """Holds the three pages, the navigation bar and the app bar.
+
+    All three pages always exist. Changing page shows one and hides the others, so a
+    stopwatch or countdown keeps running while another page is on the screen.
+    """
+
     def __init__(self, page: ft.Page, timer, **kwargs):
         super().__init__(**kwargs)
         self.page: ft.Page = page
@@ -50,6 +58,7 @@ class StopWatch_App(ft.Container):
         self._set_app_bar()
 
     def _set_app_bar(self):
+        """Create the bar at the top, with its button for light or dark mode."""
         # Set up the page theme based on platform brightness so the toggle works correctly
         if self.page.theme_mode == ft.ThemeMode.LIGHT:
             self.page.theme_mode = ft.ThemeMode.DARK
@@ -67,6 +76,7 @@ class StopWatch_App(ft.Container):
         )
 
     def toggle_light_dark(self, e: ft.TapEvent):
+        """Switch between light and dark mode."""
         if self.page.theme_mode == ft.ThemeMode.LIGHT:
             self.page.theme_mode = ft.ThemeMode.DARK
         else:
@@ -89,6 +99,7 @@ class StopWatch_App(ft.Container):
 
 
 def main(page: ft.Page):
+    """Set up the window. Flet calls this when the app starts."""
     page.title = "Stop Watch - Demo"
     page.window.width = 500
     page.window.max_width = 1000

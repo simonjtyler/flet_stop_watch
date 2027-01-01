@@ -1,3 +1,5 @@
+"""Converts between seconds and text such as 01:30:00."""
+
 import re
 
 

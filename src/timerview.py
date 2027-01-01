@@ -1,3 +1,5 @@
+"""The timer page, which can run several countdowns at once."""
+
 from __future__ import annotations
 import flet as ft
 from apptimer import AppTimer
@@ -61,6 +63,7 @@ class TimerCard(ft.Card):
         pass  # Read-only, controlled by parent
 
     def did_mount(self):
+        """Flet calls this when the card is added to the page."""
         self.start_pause_button.focus()
         if self._start_when_mounted:
             self._start_when_mounted = False
@@ -68,6 +71,7 @@ class TimerCard(ft.Card):
         self.update()
 
     def start_pause(self, e: ft.ControlEvent | None):
+        """Start, pause or resume the countdown."""
         if self.countdown.running:  # Pause timer
             self.countdown.pause()
             self._show_remaining()
@@ -83,6 +87,7 @@ class TimerCard(ft.Card):
             self.update()
 
     def update_timer(self):
+        """Redraw the time, or show that time is up. AppTimer calls this while running."""
         if not self.countdown.running:
             return
         if self.countdown.finished:
@@ -96,11 +101,13 @@ class TimerCard(ft.Card):
             self.display.update()
 
     def _show_remaining(self):
+        """Put the remaining time in the display, ready for the next update."""
         self.display.value = format_time(
             self.countdown.remaining, decimal_places=self._dp
         )
 
     def reset(self, e):
+        """Stop, and go back to the full duration."""
         self.countdown.reset()
         self._show_remaining()
         self.start_pause_button.text = "Start"
@@ -123,12 +130,15 @@ class TimerCard(ft.Card):
                 raise e
 
     def unsubscribe_timer(self):
+        """Stop the updates from AppTimer."""
         if self._subscribed:
             self.timer.unsubscribe(self.update_timer)
             self._subscribed = False
 
 
 class TimerView(ft.Container):
+    """Shows a box for adding countdowns, and a card for each one."""
+
     def __init__(self, page: ft.Page, timer, **kwargs):
         super().__init__(**kwargs)
         self.page = page
@@ -154,6 +164,7 @@ class TimerView(ft.Container):
         return f"TimerView: timers={self.timers.controls}"
 
     def add_timer(self, e):
+        """Add a countdown for the duration typed in, or show an error."""
         value = self.duration_input.value.strip()  # type: ignore
         seconds = match_time_format(value)
         if seconds is None or seconds <= 0:
@@ -168,11 +179,13 @@ class TimerView(ft.Container):
         self.update()
 
     def delete_timer(self, timer):
+        """Remove a card from the page."""
         if timer in self.timers.controls:
             self.timers.controls.remove(timer)
             self.update()
 
     def will_unmount(self):
+        """Stop all the updates. Flet calls this before the view is removed."""
         for timer in self.timers.controls:
             if type(timer) is TimerCard:
                 timer.unsubscribe_timer()
