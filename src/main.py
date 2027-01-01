@@ -4,7 +4,6 @@ import flet as ft
 from homeview import HomeView
 from stopwatchview import StopwatchView
 from timerview import TimerView
-from apptimer import AppTimer
 import logging
 
 
@@ -15,22 +14,20 @@ class StopWatch_App(ft.Container):
     stopwatch or countdown keeps running while another page is on the screen.
     """
 
-    def __init__(self, page: ft.Page, timer, **kwargs):
+    def __init__(self, page: ft.Page, **kwargs):
         super().__init__(**kwargs)
-        self.page: ft.Page = page
         self.height = 600  # need constraint for scroll bars in other pages
-        self.padding = ft.padding.only(bottom=60)  # Adjusted to match navbar height
-        self.timer = timer
+        self.padding = ft.Padding.only(bottom=60)  # Adjusted to match navbar height
 
         # Each view needs to be defined here, put in the app_views list,
         # and, if accessed from the navbar, set reference put in the data dict
-        self.home_view = HomeView(page, timer, visible=True)
-        self.stopwatch_view = StopwatchView(page, timer, visible=False)
-        self.timer_view = TimerView(page, timer, visible=False)
+        self.home_view = HomeView(visible=True)
+        self.stopwatch_view = StopwatchView(visible=False)
+        self.timer_view = TimerView(visible=False)
         self.app_views = [self.home_view, self.stopwatch_view, self.timer_view]
         self.content = ft.Row(self.app_views, width=page.window.width)
 
-        self.page.navigation_bar = ft.NavigationBar(
+        page.navigation_bar = ft.NavigationBar(
             destinations=[
                 ft.NavigationBarDestination(
                     icon=ft.Icons.ACCESS_TIME,
@@ -55,44 +52,42 @@ class StopWatch_App(ft.Container):
             ],
             on_change=self.handle_navbar,
         )
-        self._set_app_bar()
+        self._set_app_bar(page)
 
-    def _set_app_bar(self):
+    def _set_app_bar(self, page: ft.Page):
         """Create the bar at the top, with its button for light or dark mode."""
         # Set up the page theme based on platform brightness so the toggle works correctly
-        if self.page.theme_mode == ft.ThemeMode.LIGHT:
-            self.page.theme_mode = ft.ThemeMode.DARK
+        if page.theme_mode == ft.ThemeMode.LIGHT:
+            page.theme_mode = ft.ThemeMode.DARK
         else:
-            self.page.theme_mode = ft.ThemeMode.LIGHT
+            page.theme_mode = ft.ThemeMode.LIGHT
 
-        self.page.appbar = ft.AppBar(
+        page.appbar = ft.AppBar(
             title=ft.Text("World Clock"),
             actions=[
                 ft.IconButton(
                     ft.Icons.WB_SUNNY_OUTLINED,
-                    on_click=self.toggle_light_dark,  # type: ignore
+                    on_click=self.toggle_light_dark,
                 ),
             ],
         )
 
-    def toggle_light_dark(self, e: ft.TapEvent):
+    def toggle_light_dark(self, e: ft.Event[ft.IconButton]):
         """Switch between light and dark mode."""
         if self.page.theme_mode == ft.ThemeMode.LIGHT:
             self.page.theme_mode = ft.ThemeMode.DARK
         else:
             self.page.theme_mode = ft.ThemeMode.LIGHT
-        self.page.update()
 
-    def handle_navbar(self, e: ft.ControlEvent):
+    def handle_navbar(self, e: ft.Event[ft.NavigationBar]):
         """Handle the navigation bar selection and update the visible view."""
         try:
             selected_index = int(e.control.selected_index)
             selected_view = e.control.destinations[selected_index].data["view"]
             for view in self.app_views:
-                view.visible = view == selected_view
+                view.visible = view is selected_view
             title = e.control.destinations[selected_index].label
             self.page.appbar.title.value = title  # type: ignore
-            self.page.update()
         except (ValueError, TypeError, TypeError) as error:
             logging.error(f"Error handling navbar selection, {e.control=}, {error=}")
             return
@@ -106,14 +101,7 @@ def main(page: ft.Page):
     page.window.min_width = 370
     page.window.icon = "icon.ico"  # in the assets folder
 
-    timer = AppTimer(interval_ms=33)  # about 30 redraws a second looks smooth
-    timer.start()
-
-    def on_app_close(e):
-        timer.stop()
-
-    page.on_close = on_app_close
-    page.add(StopWatch_App(page, timer))
+    page.add(StopWatch_App(page))
 
 
-ft.app(target=main, view=ft.AppView.FLET_APP)
+ft.run(main)

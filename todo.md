@@ -4,7 +4,7 @@
 [x] Add internal documentation and docstrings
 [x] Add unit tests...
 [x] Add custom icons
-[ ] Replace threads with async/await to enable web builds
+[x] Replace threads with async/await to enable web builds
 [ ] Add alarms for timers
 [x] Delete timer not working - Fix!
 - Android: 

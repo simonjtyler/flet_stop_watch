@@ -1,6 +1,6 @@
 # StopWatch app
 
-This is a simple stopwatch and timer app built with [Flet](https://flet.dev/) using threads for concurrency.
+This is a simple stopwatch and timer app built with [Flet](https://flet.dev/) using async/await for concurrency.
 
 ## Features
 - Three page app for local time, stopwatch and multiple timers
@@ -49,8 +49,8 @@ For more details on running the app, refer to the [Getting Started Guide](https:
 ## How the code is organised
 
 - `timekeeping.py` measures time, with no knowledge of the screen
-- `apptimer.py` tells the views when to redraw
-- `homeview.py`, `stopwatchview.py` and `timerview.py` are the three pages
+- `homeview.py`, `stopwatchview.py` and `timerview.py` are the three pages.
+  Each has an async loop that redraws the time, then sleeps so that other code can run
 - `helpers.py` converts between seconds and text
 - `main.py` puts the pages together and starts the app
 

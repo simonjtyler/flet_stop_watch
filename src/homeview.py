@@ -1,16 +1,16 @@
 """The clock page."""
 
-import flet as ft
+import asyncio
 import datetime
+
+import flet as ft
 
 
 class HomeView(ft.Container):
     """Shows the current time."""
 
-    def __init__(self, page: ft.Page, timer, **kwargs):
+    def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.page = page
-        self.timer = timer
         self.expand = True
         self.time_text = ft.Text(value="", size=32)
         self.content = ft.Column(
@@ -18,27 +18,20 @@ class HomeView(ft.Container):
             alignment=ft.MainAxisAlignment.CENTER,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
         )
-        self._subscribed = False
-
-    def __str__(self) -> str:
-        return f"HomeView id={id(self)}, {self.visible=}"
 
     def did_mount(self):
-        """Start the updates. Flet calls this when the view is added to the page."""
-        if not self._subscribed:
-            self.timer.subscribe(self.update_time)
-            self._subscribed = True
-        self.update_time()
-
-    def update_time(self):
-        """Redraw the time, but only when the seconds have changed."""
-        now = datetime.datetime.now().strftime("%H:%M:%S")
-        if self.visible and now != self.time_text.value:
-            self.time_text.value = now
-            self.time_text.update()
+        """Start the clock. Flet calls this when the view is added to the page."""
+        self._redraw_task = self.page.run_task(self._redraw)
 
     def will_unmount(self):
-        """Stop the updates. Flet calls this before the view is removed."""
-        if self._subscribed:
-            self.timer.unsubscribe(self.update_time)
-            self._subscribed = False
+        """Stop the clock. Flet calls this before the view is removed."""
+        self._redraw_task.cancel()
+
+    async def _redraw(self):
+        """Show the time at the start of every second."""
+        while True:
+            now = datetime.datetime.now()
+            self.time_text.value = now.strftime("%H:%M:%S")
+            self.time_text.update()
+            # Sleep for what is left of this second. Other code runs in the meantime.
+            await asyncio.sleep(1 - now.microsecond / 1_000_000)

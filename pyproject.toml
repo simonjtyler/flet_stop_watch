@@ -3,12 +3,12 @@ name = "stop-watch"
 version = "0.1.0"
 description = "Simple clock app with stopwatch and timers built with Flet"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 authors = [
     { name = "Simon Tyler", email = "" }
 ]
 dependencies = [
-  "flet==0.28.3"
+  "flet==1.2.0"
 ]
 
 [tool.flet]
@@ -31,11 +31,11 @@ path = "src"
 
 [dependency-groups]
 dev = [
-    "flet[all]==0.28.3",
+    "flet[all]==1.2.0",
 ]
 
 [tool.poetry]
 package-mode = false
 
 [tool.poetry.group.dev.dependencies]
-flet = {extras = ["all"], version = "0.28.3"}
+flet = {extras = ["all"], version = "1.2.0"}

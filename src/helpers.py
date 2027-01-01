@@ -2,6 +2,8 @@
 
 import re
 
+REDRAW_SECONDS = 1 / 30  # 30 redraws a second looks smooth
+
 
 def format_time(seconds, show_ms=True, decimal_places=3, sep=":"):
     """Formats the given time in seconds into a hh:mm:ss string, with optional milliseconds."""
