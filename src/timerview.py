@@ -113,7 +113,7 @@ class TimerView(ft.Container):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.expand = True
-        self.timers = ft.Column([], alignment=ft.MainAxisAlignment.START)
+        self.timers = ft.Column([], expand=True, scroll=ft.ScrollMode.AUTO)
         self.duration_input = ft.TextField(
             label="Duration (seconds)", expand=True, on_submit=self.add_timer, value=""
         )

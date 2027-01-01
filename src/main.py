@@ -16,8 +16,7 @@ class StopWatch_App(ft.Container):
 
     def __init__(self, page: ft.Page, **kwargs):
         super().__init__(**kwargs)
-        self.height = 600  # need constraint for scroll bars in other pages
-        self.padding = ft.Padding.only(bottom=60)  # Adjusted to match navbar height
+        self.expand = True  # fill the window, so that long lists can scroll
 
         # Each view needs to be defined here, put in the app_views list,
         # and, if accessed from the navbar, set reference put in the data dict
@@ -25,7 +24,7 @@ class StopWatch_App(ft.Container):
         self.stopwatch_view = StopwatchView(visible=False)
         self.timer_view = TimerView(visible=False)
         self.app_views = [self.home_view, self.stopwatch_view, self.timer_view]
-        self.content = ft.Row(self.app_views, width=page.window.width)
+        self.content = ft.Row(self.app_views)
 
         page.navigation_bar = ft.NavigationBar(
             destinations=[

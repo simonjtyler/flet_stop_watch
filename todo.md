@@ -14,4 +14,4 @@
   [x] Show the app icon in the title bar and taskbar
   [ ] Check the large icon shows in File Explorer (needs a Windows build)
 - Web:
-  [ ] Check the app works in a browser
+  [x] Check the app works in a browser

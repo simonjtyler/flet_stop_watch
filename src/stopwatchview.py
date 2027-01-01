@@ -45,7 +45,6 @@ class StopwatchView(ft.Container):
         self.laps_display = ft.Column(
             [],
             expand=True,
-            height=400,
             scroll=ft.ScrollMode.AUTO,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=4,
