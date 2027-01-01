@@ -5,7 +5,8 @@
 [x] Add unit tests...
 [x] Add custom icons
 [x] Replace threads with async/await to enable web builds
-[ ] Add alarms for timers
+[x] Add alarms for timers
+[ ] Ring on a phone when the app isn't on the screen (needs the phone's own notifications)
 [x] Delete timer not working - Fix!
 - Android: 
   [x] Fix icon to be large one! 

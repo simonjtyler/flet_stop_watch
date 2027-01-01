@@ -424,6 +424,18 @@ all = [
 ]
 
 [[package]]
+name = "flet-audio"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "flet" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e3/37/401877e794626e19ca6c993656b9198f75981a647d6f4e5520e909d6af1c/flet_audio-1.2.0.tar.gz", hash = "sha256:e5eaabb810bd0fc3e99d3422280814757847c24176ada055827ab4bb730f194e", size = 19237, upload-time = "2026-12-24T22:32:15.493Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ea/5d/13f8b78f84d890d306bd13362fc22f7bd3d1563e1fb4e2cb1812ec737e70/flet_audio-1.2.0-py3-none-any.whl", hash = "sha256:4e45aeb5e2c0dab46c2465e6970f22618d737cfcb15474404fb54d8c6ead5a16", size = 20287, upload-time = "2026-12-24T22:32:14.734Z" },
+]
+
+[[package]]
 name = "flet-cli"
 version = "1.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1638,6 +1650,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "flet" },
+    { name = "flet-audio" },
 ]
 
 [package.dev-dependencies]
@@ -1646,7 +1659,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "flet", specifier = "==1.2.0" }]
+requires-dist = [
+    { name = "flet", specifier = "==1.2.0" },
+    { name = "flet-audio", specifier = "==1.2.0" },
+]
 
 [package.metadata.requires-dev]
 dev = [{ name = "flet", extras = ["all"], specifier = "==1.2.0" }]
