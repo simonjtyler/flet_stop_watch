@@ -189,6 +189,19 @@ flowchart LR
 | Good because | each step is there to read, in order | the screen can't disagree with the data |
 | Harder because | it is easy to forget a control | you need to know when Flet calls your functions |
 
+### Speed
+
+In normal use you can't tell them apart: both redraw a running stopwatch about 60 times a
+second. But the declarative version does more work for each change, because Flet describes
+the page again and compares it with the last description.
+
+With 100 laps on the page, clicking Start or Stop took about 15 ms in the procedural version
+and 90 ms in the declarative one, as it described all 100 cards again. Putting `@ft.memo`
+above `LapCard` tells Flet to skip the cards that haven't changed, which cut it to about
+11 ms. These times are from one Windows computer, so yours will differ.
+
+### Which to use
+
 The procedural version is the easier one to start with. The declarative style is also how
 web tools such as React work.
 

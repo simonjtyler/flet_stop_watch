@@ -51,6 +51,7 @@ def ElapsedTime(stopwatch, running):
     return ft.Text(format_time(stopwatch.elapsed), size=32)
 
 
+@ft.memo  # skips a card whose lap has not changed, which matters with many laps
 @ft.component
 def LapCard(lap_time, on_delete):
     """Shows one lap time, with a button to delete it."""
