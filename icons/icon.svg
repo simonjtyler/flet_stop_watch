@@ -1,5 +1,5 @@
 <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-  <!-- Less detail, for 32 to 64 pixels. One unit is one pixel at size 32. -->
+  <!-- The main icon, for 32 pixels and up. One unit is one pixel at size 32. -->
 
   <!-- Buttons -->
   <rect x="6" y="0" width="5" height="6" rx="1" fill="#2E2E2E"/>

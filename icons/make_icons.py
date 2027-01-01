@@ -19,9 +19,8 @@ ASSETS = DRAWINGS.parent / "src" / "assets"
 
 # The Windows icon holds several sizes, and Windows picks the closest one.
 ICO_DRAWINGS = {
-    "small.svg": [16, 20, 24],
-    "medium.svg": [32, 40, 48, 64],
-    "large.svg": [128, 256],
+    "icon_small.svg": [16, 20, 24],
+    "icon.svg": [32, 40, 48, 64, 128, 256],
 }
 
 
@@ -32,10 +31,19 @@ def draw(name, size):
     return Image.open(io.BytesIO(bytes(png))).convert("RGBA")
 
 
+def draw_for_android(name, size):
+    """Draw with a wide margin, as Android cuts pictures to a circle 2/3 as wide."""
+    picture = Image.new("RGBA", (size, size))  # starts off see-through
+    drawing = draw(name, round(size * 0.58))  # so that the buttons fit in the circle
+    margin = (size - drawing.width) // 2
+    picture.paste(drawing, (margin, margin))
+    return picture
+
+
 def main():
-    draw("large.svg", 1024).save(ASSETS / "icon.png")
-    draw("android.svg", 1024).save(ASSETS / "icon_android.png")
-    draw("large.svg", 1152).save(ASSETS / "splash_android.png")
+    draw("icon.svg", 1024).save(ASSETS / "icon.png")
+    draw_for_android("icon.svg", 1024).save(ASSETS / "icon_android.png")
+    draw_for_android("icon.svg", 1152).save(ASSETS / "splash_android.png")
 
     images = [draw(name, size) for name, sizes in ICO_DRAWINGS.items() for size in sizes]
     largest = images[-1]

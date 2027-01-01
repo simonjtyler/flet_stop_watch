@@ -68,9 +68,9 @@ For the other commands on this page, leave out `uv run`.
 
 ## Change the icons
 
-The icons are drawn as SVG files in the `icons` folder: `large.svg` has the full detail,
-and `medium.svg` and `small.svg` are simpler so that they stay clear at small sizes.
-`android.svg` leaves room around the edge, because Android cuts icons to a circle.
+The icons are drawn as SVG files in the `icons` folder. `icon.svg` is the main one.
+`icon_small.svg` has clock hands instead of digits, because digits are too small to read
+in the window's title bar.
 After changing one, make the icon files in `src/assets` again with:
 
 ```
