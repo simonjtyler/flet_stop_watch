@@ -34,7 +34,7 @@ def draw(name, size):
 def draw_for_android(name, size):
     """Draw with a wide margin, as Android cuts pictures to a circle 2/3 as wide."""
     picture = Image.new("RGBA", (size, size))  # starts off see-through
-    drawing = draw(name, round(size * 0.58))  # so that the buttons fit in the circle
+    drawing = draw(name, round(size * 0.56))  # so that the buttons fit in the circle
     margin = (size - drawing.width) // 2
     picture.paste(drawing, (margin, margin))
     return picture
