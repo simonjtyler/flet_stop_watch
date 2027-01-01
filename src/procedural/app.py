@@ -30,21 +30,21 @@ class StopWatch_App(ft.Container):
             destinations=[
                 ft.NavigationBarDestination(
                     icon=ft.Icons.ACCESS_TIME,
-                    selected_icon=ft.Icon(ft.Icons.ACCESS_TIME, color=ft.Colors.BLUE),
+                    selected_icon=ft.Icon(ft.Icons.ACCESS_TIME, color=ft.Colors.PRIMARY),
                     label="Clock",
                     data={"view": self.home_view},
                 ),
                 ft.NavigationBarDestination(
                     icon=ft.Icons.TIMER_OUTLINED,
                     selected_icon=ft.Icon(
-                        ft.Icons.TIMER_OUTLINED, color=ft.Colors.BLUE
+                        ft.Icons.TIMER_OUTLINED, color=ft.Colors.PRIMARY
                     ),
                     label="Stopwatch",
                     data={"view": self.stopwatch_view},
                 ),
                 ft.NavigationBarDestination(
                     icon=ft.Icons.TIMELAPSE,
-                    selected_icon=ft.Icon(ft.Icons.TIMELAPSE, color=ft.Colors.BLUE),
+                    selected_icon=ft.Icon(ft.Icons.TIMELAPSE, color=ft.Colors.PRIMARY),
                     label="Timer",
                     data={"view": self.timer_view},
                 ),

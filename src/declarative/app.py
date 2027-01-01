@@ -21,7 +21,7 @@ def toggle_light_dark():
 def tab(label, icon):
     """Describe one button on the navigation bar."""
     return ft.NavigationBarDestination(
-        label=label, icon=icon, selected_icon=ft.Icon(icon, color=ft.Colors.BLUE)
+        label=label, icon=icon, selected_icon=ft.Icon(icon, color=ft.Colors.PRIMARY)
     )
 
 

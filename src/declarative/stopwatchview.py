@@ -84,9 +84,13 @@ def StopwatchPage(state: StopwatchState):
             ElapsedTime(state.stopwatch, running),
             ft.Row(
                 [
-                    ft.Button("Stop" if running else "Start", on_click=state.start_stop),
-                    ft.Button("Lap", on_click=state.record_lap, disabled=not running),
-                    ft.Button(
+                    ft.FilledButton(
+                        "Stop" if running else "Start", on_click=state.start_stop
+                    ),
+                    ft.FilledTonalButton(
+                        "Lap", on_click=state.record_lap, disabled=not running
+                    ),
+                    ft.FilledTonalButton(
                         "Reset", on_click=state.reset, disabled=running or not used
                     ),
                 ],

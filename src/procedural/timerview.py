@@ -10,6 +10,7 @@ from timekeeping import Countdown
 
 # The usual padding leaves too little room for the words in these narrow buttons
 NARROW = ft.ButtonStyle(padding=0)
+NARROW_DELETE = ft.ButtonStyle(padding=0, color=ft.Colors.ERROR)  # a warning colour
 
 
 class TimerCard(ft.Card):
@@ -23,14 +24,14 @@ class TimerCard(ft.Card):
 
         self.display = ft.Text(size=24)
         self._show_remaining()
-        self.start_pause_button = ft.Button(
+        self.start_pause_button = ft.FilledButton(
             "Start", on_click=self.start_pause, width=69, style=NARROW
         )
-        self.reset_button = ft.Button(
+        self.reset_button = ft.FilledTonalButton(
             "Reset", on_click=self.reset, width=65, style=NARROW
         )
-        self.delete_button = ft.Button(
-            "Delete", on_click=self.on_delete, width=65, style=NARROW
+        self.delete_button = ft.OutlinedButton(
+            "Delete", on_click=self.on_delete, width=65, style=NARROW_DELETE
         )
         self.content = ft.Container(
             ft.Row(
@@ -123,7 +124,7 @@ class TimerView(ft.Container):
             value="",
             keyboard_type=ft.KeyboardType.DATETIME,  # on Android, numbers and a colon
         )
-        self.add_button = ft.Button("Add Timer", on_click=self.add_timer)
+        self.add_button = ft.FilledButton("Add Timer", on_click=self.add_timer)
         self.content = ft.Column(
             [
                 # ft.Text("Timers", size=24),
