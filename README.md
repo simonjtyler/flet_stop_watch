@@ -3,7 +3,7 @@
 This is a simple stopwatch and timer app built with [Flet](https://flet.dev/) using threads for concurrency.
 
 ## Features
-- Three page app for local time, stopwatche and multiple timers
+- Three page app for local time, stopwatch and multiple timers
 - Create, start, pause, reset, and delete timers
 - Start, stop, lap, and reset the stopwatch
 - User-friendly interface with intuitive controls
