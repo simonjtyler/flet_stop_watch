@@ -89,6 +89,16 @@ class StopwatchTests(AppTestCase):
         await self.window.click("Delete lap")
         self.assertNotShows("Laps:")
 
+    async def test_newest_lap_is_first(self):
+        await self.window.click("Start")
+        for _ in range(3):
+            await self.window.click("Lap")
+            await asyncio.sleep(0.01)
+        app = self.window.page.controls[0]
+        laps = app.stopwatch_view.laps_display.controls
+        times = [lap.lap_time for lap in laps]
+        self.assertEqual(times, sorted(times, reverse=True))
+
     async def test_lap_does_nothing_until_started(self):
         await self.window.click("Lap")
         self.assertNotShows("Laps:")
@@ -136,6 +146,7 @@ class TimerTests(AppTestCase):
         await self.add_timer("0.1")
         await self.window.click("Start")
         await self.window.wait_for("Time's up!")
+        self.assertNotShows("Pause")
         await self.window.click("Reset")
         self.assertShows("00:00:00.1")
 

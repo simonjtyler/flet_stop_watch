@@ -50,11 +50,16 @@ class FakeWindow(Connection):
 
     async def close(self):
         """Close the window, which ends the app."""
+        await asyncio.sleep(0.05)  # time for the app to finish what it was doing
         self._session.close()
         await asyncio.sleep(0.05)  # time for the app to hear about it
 
     def shows(self, words):
-        """Whether these words are on the page, and the app has sent them."""
+        """Whether these words are on the page, and the app has sent them.
+
+        If the same words were sent earlier in the test, this can't tell whether the app
+        remembered to send them again.
+        """
         on_page = any(words in _words_on(c) for c in self._visible_controls())
         return on_page and words in self._received
 
