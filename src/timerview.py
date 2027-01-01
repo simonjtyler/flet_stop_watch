@@ -117,6 +117,7 @@ class TimerView(ft.Container):
         self.duration_input = ft.TextField(
             label="Duration (seconds)",
             expand=True,
+            on_change=self.slash_to_colon,
             on_submit=self.add_timer,
             value="",
             keyboard_type=ft.KeyboardType.DATETIME,  # on Android, numbers and a colon
@@ -135,6 +136,10 @@ class TimerView(ft.Container):
 
     def __str__(self) -> str:
         return f"TimerView: timers={self.timers.controls}"
+
+    def slash_to_colon(self, e):
+        """Change "/" to ":", as Android's "/ :" key types "/" unless it is held down."""
+        self.duration_input.value = self.duration_input.value.replace("/", ":")
 
     async def add_timer(self, e):
         """Add a countdown for the duration typed in, or show an error."""

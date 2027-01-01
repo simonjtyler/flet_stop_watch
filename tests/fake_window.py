@@ -44,6 +44,7 @@ class FakeWindow(Connection):
         for control in self._visible_controls():
             if isinstance(control, ft.TextField) and control.label == label:
                 self._session.apply_patch(control._i, {"value": text})
+                await self._session.dispatch_event(control._i, "change", text)
                 return
         raise AssertionError(f"There is no box labelled {label!r}")
 

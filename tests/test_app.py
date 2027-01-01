@@ -95,6 +95,12 @@ class TimerTests(AppTestCase):
         await self.window.click("Delete")
         self.assertNotShows("00:01:30.0")
 
+    async def test_slash_becomes_a_colon(self):
+        await self.window.type("Duration (seconds)", "1/30")
+        self.assertShows("1:30")
+        await self.window.click("Add Timer")
+        self.assertShows("00:01:30.0")
+
     async def test_bad_duration_shows_an_error(self):
         await self.add_timer("abc")
         self.assertShows("Expecting positive s, m:s, or h:m:s")
