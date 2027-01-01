@@ -109,8 +109,8 @@ self.stopwatch.start()
 self.running = True
 
 # ...and the page is described in terms of the data
-ft.Button("Stop" if running else "Start", on_click=state.start_stop)
-ft.Button("Lap", on_click=state.record_lap, disabled=not running)
+ft.FilledButton("Stop" if running else "Start", on_click=state.start_stop)
+ft.FilledTonalButton("Lap", on_click=state.record_lap, disabled=not running)
 ```
 
 ### The procedural version

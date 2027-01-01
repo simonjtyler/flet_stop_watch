@@ -49,11 +49,11 @@ class StopwatchView(ft.Container):
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=4,
         )
-        self.start_stop_button = ft.Button("Start", on_click=self.start_stop)
-        self.lap_button = ft.Button(
+        self.start_stop_button = ft.FilledButton("Start", on_click=self.start_stop)
+        self.lap_button = ft.FilledTonalButton(
             "Lap", on_click=self.record_lap, disabled=True
         )
-        self.reset_button = ft.Button(
+        self.reset_button = ft.FilledTonalButton(
             "Reset", on_click=self.reset, disabled=True
         )
         self.content = ft.Column(
