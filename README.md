@@ -46,6 +46,20 @@ poetry run flet run --web
 
 For more details on running the app, refer to the [Getting Started Guide](https://flet.dev/docs/getting-started/).
 
+## How the code is organised
+
+- `timekeeping.py` measures time, with no knowledge of the screen
+- `apptimer.py` tells the views when to redraw
+- `homeview.py`, `stopwatchview.py` and `timerview.py` are the three pages
+- `helpers.py` converts between seconds and text
+- `main.py` puts the pages together and starts the app
+
+## Run the tests
+
+```
+python -m unittest discover -s tests
+```
+
 ## Build the app
 
 ### Android

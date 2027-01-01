@@ -6,6 +6,12 @@ logging.basicConfig(level=logging.ERROR)
 
 
 class AppTimer:
+    """Calls every subscriber at a regular interval, from a background thread.
+
+    It only says when to redraw. The classes in timekeeping.py measure the time,
+    so a late or missed tick never makes a timer wrong.
+    """
+
     def __init__(self, interval_ms=100):
         self.interval = interval_ms / 1000.0
         self._running = False
@@ -28,11 +34,6 @@ class AppTimer:
 
     def unsubscribe(self, callback):
         self._subscribers.discard(callback)
-
-    def time(self):
-        """Return the current time in seconds since the epoch.
-        Just a convenience wrapper around time.time() - saves some imports!"""
-        return time.time()
 
     def _run(self):
         while self._running:

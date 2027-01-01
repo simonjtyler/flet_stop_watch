@@ -27,8 +27,9 @@ class HomeView(ft.Container):
 
     def update_time(self):
         now = datetime.datetime.now().strftime("%H:%M:%S")
-        self.time_text.value = now
-        self.update()
+        if self.visible and now != self.time_text.value:
+            self.time_text.value = now
+            self.time_text.update()
 
     def will_unmount(self):
         if self._subscribed:

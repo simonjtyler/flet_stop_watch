@@ -1,5 +1,6 @@
 import flet as ft
 from helpers import format_time
+from timekeeping import Stopwatch
 
 
 class LapCard(ft.Card):
@@ -31,9 +32,8 @@ class StopwatchView(ft.Container):
         self.timer = timer
         self.expand = True
 
-        self.elapsed = 0.0
-        self.running = False
-        self.elapsed_time_display = ft.Text(value="00:00:00.000", size=32)
+        self.stopwatch = Stopwatch()
+        self.elapsed_time_display = ft.Text(value=format_time(0), size=32)
         self.laps_heading = ft.Text("Laps:", size=24, visible=False)
         self.laps_display = ft.Column(
             [],
@@ -65,10 +65,9 @@ class StopwatchView(ft.Container):
             expand=True,
         )
         self._subscribed = False
-        self._last_update = timer.time()
 
     def __str__(self) -> str:
-        return f"StopwatchView id={id(self)}, {self.elapsed=}, {self.running=}, {self.visible=}"
+        return f"StopwatchView id={id(self)}, {self.stopwatch.elapsed=}, {self.stopwatch.running=}, {self.visible=}"
 
     def did_mount(self):
         if not self._subscribed:
@@ -77,22 +76,22 @@ class StopwatchView(ft.Container):
         self.update()
 
     def _timer_tick(self):
-        if self.running:
-            now = self.timer.time()
-            self.elapsed = now - self._last_update + self.elapsed
-            self._last_update = now
-            self.elapsed_time_display.value = format_time(self.elapsed)
+        if self.stopwatch.running and self.visible:
+            self._show_elapsed()
             self.elapsed_time_display.update()
 
+    def _show_elapsed(self):
+        self.elapsed_time_display.value = format_time(self.stopwatch.elapsed)
+
     def start_stop(self, e: ft.ControlEvent):
-        if not self.running:  # START
-            self.running = True
-            self._last_update = self.timer.time()
+        if not self.stopwatch.running:  # START
+            self.stopwatch.start()
             self.lap_button.disabled = False
             self.reset_button.disabled = True
             self.start_stop_button.text = "Stop"
         else:  # STOP
-            self.running = False
+            self.stopwatch.stop()
+            self._show_elapsed()
             self.start_stop_button.disabled = False
             self.lap_button.disabled = True
             self.reset_button.disabled = False
@@ -100,7 +99,7 @@ class StopwatchView(ft.Container):
         self.update()
 
     def record_lap(self, e: ft.ControlEvent):
-        lap_time = format_time(self.elapsed)
+        lap_time = format_time(self.stopwatch.elapsed)
         lap_card = LapCard(lap_time, self.delete_lap)
         self.laps_display.controls.append(lap_card)
         self.laps_heading.visible = True
@@ -114,8 +113,8 @@ class StopwatchView(ft.Container):
             self.update()
 
     def reset(self, e: ft.ControlEvent):
-        self.elapsed = 0.0
-        self.elapsed_time_display.value = "00:00:00.000"
+        self.stopwatch.reset()
+        self._show_elapsed()
         self.laps_display.controls.clear()
         self.laps_heading.visible = False
         self.start_stop_button.disabled = False
@@ -127,4 +126,4 @@ class StopwatchView(ft.Container):
         if self._subscribed:
             self.timer.unsubscribe(self._timer_tick)
             self._subscribed = False
-        self.running = False
+        self.stopwatch.stop()

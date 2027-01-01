@@ -2,10 +2,11 @@ from __future__ import annotations
 import flet as ft
 from apptimer import AppTimer
 from helpers import format_time, match_time_format
+from timekeeping import Countdown
 
 
 class TimerCard(ft.Card):
-    ""
+    """Shows one countdown, with buttons to start, pause, reset and delete it."""
 
     def __init__(
         self,
@@ -13,23 +14,20 @@ class TimerCard(ft.Card):
         timer: AppTimer,
         *,
         running: bool = False,
-        remaining: float | None = None,
         view: TimerView | None = None,
         page: ft.Page | None = None,
         **kwargs,
     ):
         super().__init__(**kwargs)
-        self.duration = duration  # seconds
-        self.remaining = remaining if remaining and remaining > 0 else duration
-        self.running = running
+        self.countdown = Countdown(duration)  # seconds
+        self._start_when_mounted = running
         self.timer = timer
         self._view = view
         self.page = page
         self._dp = 1
 
-        self.display = ft.Text(
-            value=format_time(self.remaining, decimal_places=self._dp), size=24
-        )
+        self.display = ft.Text(size=24)
+        self._show_remaining()
         self.start_pause_button = ft.ElevatedButton(
             "Start", on_click=self.start_pause, width=69
         )
@@ -49,11 +47,10 @@ class TimerCard(ft.Card):
             ),
             padding=ft.padding.only(left=2),
         )
-        self._last_update = self.timer.time()
         self._subscribed = False
 
     def __str__(self) -> str:
-        return f"TimerCard({self.duration}, running={self.running}, visible={self.visible})"
+        return f"TimerCard({self.countdown.duration}, running={self.countdown.running}, visible={self.visible})"
 
     @property
     def visible(self):
@@ -65,45 +62,47 @@ class TimerCard(ft.Card):
 
     def did_mount(self):
         self.start_pause_button.focus()
-        if self.running:
-            self.running = False  # it will be switched back!
+        if self._start_when_mounted:
+            self._start_when_mounted = False
             self.start_pause(None)
         self.update()
 
     def start_pause(self, e: ft.ControlEvent | None):
-        if self.running:  # Pause timer
-            self.running = False
+        if self.countdown.running:  # Pause timer
+            self.countdown.pause()
+            self._show_remaining()
             self.start_pause_button.text = "Resume"
             self.update()
             self.unsubscribe_timer()
         else:  # Start timer
-            self.running = True
+            self.countdown.start()
             self.start_pause_button.text = "Pause"
-            self._last_update = self.timer.time()
             if not self._subscribed:
                 self.timer.subscribe(self.update_timer)
                 self._subscribed = True
             self.update()
 
     def update_timer(self):
-        if self.running and self.remaining > 0:
-            now = self.timer.time()
-            elapsed = now - self._last_update
-            self.remaining -= elapsed
-            self._last_update = now
-            self.display.value = format_time(self.remaining, decimal_places=self._dp)
+        if not self.countdown.running:
+            return
+        if self.countdown.finished:
+            self.countdown.pause()
+            self.display.value = "Time's up!"
+            self.start_pause_button.disabled = True
             self.update()
-            if self.remaining <= 0:
-                self.display.value = "Time's up!"
-                self.running = False
-                self.start_pause_button.disabled = True
-                self.update()
-                self.unsubscribe_timer()
+            self.unsubscribe_timer()
+        elif self._view is None or self._view.visible:
+            self._show_remaining()
+            self.display.update()
+
+    def _show_remaining(self):
+        self.display.value = format_time(
+            self.countdown.remaining, decimal_places=self._dp
+        )
 
     def reset(self, e):
-        self.running = False
-        self.remaining = self.duration
-        self.display.value = format_time(self.remaining, decimal_places=self._dp)
+        self.countdown.reset()
+        self._show_remaining()
         self.start_pause_button.text = "Start"
         self.start_pause_button.disabled = False
         self.update()
@@ -111,6 +110,7 @@ class TimerCard(ft.Card):
 
     def on_delete(self, e):
         """Handle deletion of this timer card."""
+        self.countdown.pause()
         self.unsubscribe_timer()
         if type(self._view) is TimerView:
             self._view.delete_timer(self)

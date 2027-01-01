@@ -3,17 +3,15 @@ import re
 
 def format_time(seconds, show_ms=True, decimal_places=3, sep=":"):
     """Formats the given time in seconds into a hh:mm:ss string, with optional milliseconds."""
+    fraction = ""
+    if show_ms:
+        # Round before splitting, so that 59.9996 becomes 1:00.000 and not 0:60.000
+        power = 10**decimal_places
+        seconds, ms = divmod(round(seconds * power), power)
+        fraction = f".{ms:0{decimal_places}}"
     m, s = divmod(int(seconds), 60)
     h, m = divmod(m, 60)
-    if show_ms:
-        power = 10**decimal_places
-        ms = round((seconds % 1) * power)
-        if ms == power:
-            ms = 0
-            s += 1
-        return f"{h:02}{sep}{m:02}{sep}{s:02}.{ms:0{decimal_places}}"
-    else:
-        return f"{h:02}{sep}{m:02}{sep}{s:02}"
+    return f"{h:02}{sep}{m:02}{sep}{s:02}{fraction}"
 
 
 def match_time_format(value):

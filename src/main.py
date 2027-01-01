@@ -95,7 +95,7 @@ def main(page: ft.Page):
     page.window.min_width = 370
     page.window.icon = "assets/icon.ico"
 
-    timer = AppTimer(interval_ms=7)  # fast, but makes stopwatch look cool!
+    timer = AppTimer(interval_ms=33)  # about 30 redraws a second looks smooth
     timer.start()
 
     def on_app_close(e):
