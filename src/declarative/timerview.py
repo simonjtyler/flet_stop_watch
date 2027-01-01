@@ -57,8 +57,6 @@ def RemainingTime(timer: TimerState):
 
     async def redraw():
         while timer.running and page.data == "open":
-            if timer.countdown.finished:
-                timer.finish()
             set_redraws(lambda redraws: redraws + 1)  # a change makes Flet redraw this
             await asyncio.sleep(REDRAW_SECONDS)  # other code runs in the meantime
 

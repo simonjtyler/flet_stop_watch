@@ -1,6 +1,7 @@
 """Puts the three pages together, in the procedural style."""
 
 import flet as ft
+from alarm import Alarm
 from procedural.homeview import HomeView
 from procedural.stopwatchview import StopwatchView
 from procedural.timerview import TimerView
@@ -22,7 +23,7 @@ class StopWatch_App(ft.Container):
         # and, if accessed from the navbar, set reference put in the data dict
         self.home_view = HomeView(visible=True)
         self.stopwatch_view = StopwatchView(visible=False)
-        self.timer_view = TimerView(visible=False)
+        self.timer_view = TimerView(Alarm(), visible=False)
         self.app_views = [self.home_view, self.stopwatch_view, self.timer_view]
         self.content = ft.Row(self.app_views)
 

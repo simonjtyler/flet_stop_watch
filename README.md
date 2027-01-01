@@ -14,6 +14,7 @@ It is a demonstration project for students. It shows how to:
 ## Features
 - Three page app for local time, stopwatch and multiple timers
 - Create, start, pause, reset, and delete timers
+- An alarm when a timer finishes, whichever page is on the screen
 - Start, stop, lap, and reset the stopwatch
 - User-friendly interface with intuitive controls
 
@@ -54,7 +55,7 @@ Activate it with `.venv\Scripts\activate` on Windows, or `source .venv/bin/activ
 macOS and Linux. Then install Flet and run the app:
 
 ```
-pip install "flet[all]==1.2.0"
+pip install "flet[all]==1.2.0" flet-audio==1.2.0
 flet run
 ```
 
@@ -75,13 +76,14 @@ src/
   procedural/           app.py, homeview.py, stopwatchview.py, timerview.py
   declarative/          app.py, homeview.py, stopwatchview.py, timerview.py
   timekeeping.py        measures time, with no knowledge of the screen
+  alarm.py              plays a sound and shows a message when a timer finishes
   helpers.py            converts between seconds and text
   window.py             sets the window's title, size and icon
 ```
 
 In each version, `app.py` puts the pages together, and the other three files are the pages.
-Both versions share `timekeeping.py`, `helpers.py` and `window.py`. They can, because none
-of those files draws anything on the page.
+Both versions share `timekeeping.py`, `alarm.py`, `helpers.py` and `window.py`. They can,
+because none of those files needs to know how the pages are drawn.
 
 ## Two versions of the same app
 
@@ -128,6 +130,7 @@ flowchart TD
     TimerView --> TimerCard["TimerCard<br>one for each timer"]
     StopwatchView -.->|uses| Stopwatch(["Stopwatch"])
     TimerCard -.->|uses| Countdown(["Countdown"])
+    TimerCard -.->|rings| Alarm(["Alarm"])
     subgraph shared ["timekeeping.py"]
         Stopwatch
         Countdown
@@ -161,6 +164,7 @@ flowchart TD
     TimersState -.->|holds| TimerState(["TimerState<br>running, finished"])
     StopwatchState -.->|uses| Stopwatch(["Stopwatch"])
     TimerState -.->|uses| Countdown(["Countdown"])
+    App -.->|rings| Alarm(["Alarm"])
     subgraph shared ["timekeeping.py"]
         Stopwatch
         Countdown
@@ -168,7 +172,8 @@ flowchart TD
 ```
 
 Only the chosen page exists, so `App` keeps the data. If a page kept its own, changing page
-would lose it.
+would lose it. `App` also watches for timers finishing, because the timer page may not be
+there to do it.
 
 A click goes to a method, which changes only the data:
 
@@ -217,6 +222,21 @@ uv run icons/make_icons.py
 ```
 
 Without uv, use `pip install pillow resvg-py` and then `python icons/make_icons.py`.
+
+## The alarm
+
+The alarm plays at the device's media volume. On a phone, keep the app on
+the screen if you need to hear it: a few seconds after you change to another app, Android
+stops this one from starting a sound. The message is there when you come back. A real alarm
+clock app asks the phone itself to ring.
+
+On Linux, Flet needs [a few extra steps](https://flet.dev/docs/services/audio/) to play sound.
+
+To change the sound, edit the numbers in `sounds/make_alarm.py` and run:
+
+```
+uv run sounds/make_alarm.py
+```
 
 ## Run the tests
 

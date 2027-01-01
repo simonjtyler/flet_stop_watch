@@ -146,6 +146,31 @@ class TimerTests(AppTests):
         await self.window.click("Reset")
         self.assertShows("00:00:00.1")
 
+    async def test_alarm_rings_when_a_timer_finishes(self):
+        await self.add_timer("0.2")
+        await self.window.click("Start")
+        self.assertEqual(self.window.sounds_played, 0)
+        await self.window.wait_for("The 00:00:00.2 timer has finished")
+        self.assertEqual(self.window.sounds_played, 1)
+
+    async def test_alarm_rings_while_another_page_is_shown(self):
+        await self.add_timer("0.2")
+        await self.window.click("Start")
+        await self.window.click("Clock")
+        await self.window.wait_for("The 00:00:00.2 timer has finished")
+        self.assertEqual(self.window.sounds_played, 1)
+
+    async def test_a_paused_or_deleted_timer_does_not_ring(self):
+        await self.add_timer("0.2")
+        await self.window.click("Start")
+        await self.window.click("Pause")
+        await self.add_timer("0.2")
+        await self.window.click("Start")
+        await self.window.click("Delete")
+        await self.window.click("Delete")
+        await asyncio.sleep(0.4)
+        self.assertEqual(self.window.sounds_played, 0)
+
     async def test_stopwatch_keeps_going_when_a_timer_runs_out(self):
         await self.window.click("Stopwatch")
         await self.window.click("Start")

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 
 import flet as ft
+from alarm import Alarm
 from helpers import REDRAW_SECONDS, format_time, match_time_format
 from timekeeping import Countdown
 
@@ -82,6 +83,7 @@ class TimerCard(ft.Card):
         self.start_pause_button.content = "Start"
         self.start_pause_button.disabled = True  # until it is reset
         self.update()
+        await self._view.alarm.ring(self.page, self.countdown.duration)
 
     def _stop_redrawing(self):
         """Cancel the redraw task, if there is one."""
@@ -111,9 +113,10 @@ class TimerCard(ft.Card):
 class TimerView(ft.Container):
     """Shows a box for adding countdowns, and a card for each one."""
 
-    def __init__(self, **kwargs):
+    def __init__(self, alarm: Alarm, **kwargs):
         super().__init__(**kwargs)
         self.expand = True
+        self.alarm = alarm  # the timer cards ring it
         self.timers = ft.Column([], expand=True, scroll=ft.ScrollMode.AUTO)
         self.duration_input = ft.TextField(
             label="Duration (seconds)",

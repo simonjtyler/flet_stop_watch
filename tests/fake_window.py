@@ -31,6 +31,7 @@ class FakeWindow(Connection):
         self.loop = asyncio.get_running_loop()
         self.pubsubhub = PubSubHub()
         self._received = ""  # everything the app has sent, as one long string
+        self.sounds_played = 0
         self._session = Session(self)
         self.page = self._session.page
         _encode(self._session.get_page_patch())  # a window gets the empty page first
@@ -89,6 +90,8 @@ class FakeWindow(Connection):
         body = _encode(message.body)
         self._received += str(body)
         if message.action == MessageAction.INVOKE_METHOD:
+            if body["name"] == "play":
+                self.sounds_played += 1
             # The app waits for an answer to requests such as focus(), so say "done"
             self._session.handle_invoke_method_results(
                 body["control_id"], body["call_id"], None, None
@@ -109,6 +112,8 @@ class FakeWindow(Connection):
         yield from _walk(view.appbar)
         for control in view.controls:
             yield from _walk(control)
+        for message in self.page._dialogs.controls:
+            yield from _walk(message)
 
     def _view(self):
         """What fills the window: the two bars and the controls between them."""

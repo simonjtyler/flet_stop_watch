@@ -1,6 +1,9 @@
 """Puts the three pages together, in the declarative style."""
 
+import asyncio
+
 import flet as ft
+from alarm import Alarm
 from declarative.homeview import HomePage
 from declarative.stopwatchview import StopwatchPage, StopwatchState
 from declarative.timerview import TimerPage, TimersState
@@ -26,7 +29,7 @@ def tab(label, icon):
 
 
 @ft.component
-def App():
+def App(alarm: Alarm):
     """The whole app: the two bars, and whichever page is chosen.
 
     Only the chosen page exists. The stopwatch and timers are kept here, and not in their
@@ -35,6 +38,18 @@ def App():
     page_number, set_page_number = ft.use_state(0)
     stopwatch, _ = ft.use_state(StopwatchState)
     timers, _ = ft.use_state(TimersState)
+    page = ft.context.page
+
+    async def watch_timers():
+        """Ring the alarm when a timer finishes, whichever page is on the screen."""
+        while page.data == "open":
+            for timer in list(timers.timers):  # a copy, as one may be deleted meanwhile
+                if timer.running and timer.countdown.finished:
+                    timer.finish()
+                    await alarm.ring(page, timer.countdown.duration)
+            await asyncio.sleep(0.1)  # other code runs in the meantime
+
+    ft.use_effect(watch_timers, [])  # starts with the app
 
     if page_number == 0:
         title, chosen_page = "Clock", HomePage()
@@ -80,4 +95,4 @@ def main(page: ft.Page):
     set_up_window(page)
     page.data = "open"  # Flet leaves data for us to use. The redrawing loops check it
     page.on_close = handle_close
-    page.render_views(App)
+    page.render_views(App, Alarm())
