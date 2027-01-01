@@ -1,0 +1,19 @@
+<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+  <!-- Less detail, for 32 to 64 pixels. One unit is one pixel at size 32. -->
+
+  <!-- Buttons -->
+  <rect x="6" y="0" width="5" height="6" rx="1" fill="#2E2E2E"/>
+  <rect x="22" y="0" width="5" height="6" rx="1" fill="#FF4500"/>
+
+  <!-- Body -->
+  <circle cx="16.5" cy="17" r="13.5" fill="white" stroke="#2E2E2E" stroke-width="2.5"/>
+
+  <!-- 06:28, lined up with the pixels to keep the digits sharp -->
+  <g fill="none" stroke="black">
+    <path d="M6,13.5 h3.5 v7 h-3 v-7"/>
+    <path d="M15,13.5 h-3.5 v7 h3 v-4 h-3"/>
+    <path d="M16,15.5 h1 M16,18.5 h1"/>
+    <path d="M18,13.5 h3.5 v3 h-3 v4 h3.5"/>
+    <path d="M23.5,13 v7.5 h3 v-7 h-3 M23.5,16.5 h3"/>
+  </g>
+</svg>

@@ -54,6 +54,16 @@ For more details on running the app, refer to the [Getting Started Guide](https:
 - `helpers.py` converts between seconds and text
 - `main.py` puts the pages together and starts the app
 
+## Change the icons
+
+The icons are drawn as SVG files in the `icons` folder: `large.svg` has the full detail,
+and `medium.svg` and `small.svg` are simpler so that they stay clear at small sizes.
+After changing one, make the icon files in `src/assets` again with:
+
+```
+uv run icons/make_icons.py
+```
+
 ## Run the tests
 
 ```

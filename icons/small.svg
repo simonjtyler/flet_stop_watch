@@ -1,0 +1,13 @@
+<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+  <!-- Clock hands, for 16 to 24 pixels, where digits are too small to read. -->
+
+  <!-- Buttons -->
+  <rect x="2" y="0" width="3" height="4" rx="0.5" fill="#2E2E2E"/>
+  <rect x="11" y="0" width="3" height="4" rx="0.5" fill="#FF4500"/>
+
+  <!-- Body -->
+  <circle cx="8" cy="8.5" r="6.5" fill="white" stroke="#2E2E2E" stroke-width="1.8"/>
+
+  <!-- Hands -->
+  <path d="M8,5 V9 H11" fill="none" stroke="black" stroke-width="2"/>
+</svg>
