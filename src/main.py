@@ -4,7 +4,6 @@ import flet as ft
 from homeview import HomeView
 from stopwatchview import StopwatchView
 from timerview import TimerView
-import logging
 
 
 class StopWatch_App(ft.Container):
@@ -77,22 +76,15 @@ class StopWatch_App(ft.Container):
 
     def handle_navbar(self, e: ft.Event[ft.NavigationBar]):
         """Handle the navigation bar selection and update the visible view."""
-        try:
-            selected_index = int(e.control.selected_index)
-            selected_view = e.control.destinations[selected_index].data["view"]
-            for view in self.app_views:
-                view.visible = view is selected_view
-            title = e.control.destinations[selected_index].label
-            self.page.appbar.title.value = title  # type: ignore
-        except (ValueError, TypeError, TypeError) as error:
-            logging.error(f"Error handling navbar selection, {e.control=}, {error=}")
-            return
+        destination = e.control.destinations[e.control.selected_index]
+        for view in self.app_views:
+            view.visible = view is destination.data["view"]
+        self.page.appbar.title.value = destination.label  # type: ignore
 
     def handle_close(self, e: ft.Event[ft.Page]):
         """Stop all the redrawing. Flet calls this once the window has gone."""
-        timer_cards = self.timer_view.timers.controls
-        for control in [self.home_view, self.stopwatch_view, *timer_cards]:
-            control.will_unmount()
+        for view in self.app_views:
+            view.will_unmount()
 
 
 def main(page: ft.Page):

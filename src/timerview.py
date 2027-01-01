@@ -79,7 +79,8 @@ class TimerCard(ft.Card):
             await asyncio.sleep(REDRAW_SECONDS)  # other code runs in the meantime
         self.countdown.pause()
         self.display.value = "Time's up!"
-        self.start_pause_button.disabled = True
+        self.start_pause_button.content = "Start"
+        self.start_pause_button.disabled = True  # until it is reset
         self.update()
 
     def _stop_redrawing(self):
@@ -136,6 +137,11 @@ class TimerView(ft.Container):
 
     def __str__(self) -> str:
         return f"TimerView: timers={self.timers.controls}"
+
+    def will_unmount(self):
+        """Stop all the redrawing. Flet calls this before the view is removed."""
+        for timer in self.timers.controls:
+            timer.will_unmount()
 
     def slash_to_colon(self, e):
         """Change "/" to ":", as Android's "/ :" key types "/" unless it is held down."""
