@@ -115,10 +115,10 @@ class StopwatchView(ft.Container):
             self.start_stop_button.content = "Start"
 
     def record_lap(self, e: ft.ControlEvent):
-        """Add the current time to the list of laps."""
+        """Add the current time to the top of the list, so the newest lap is in view."""
         lap_time = format_time(self.stopwatch.elapsed)
         lap_card = LapCard(lap_time, self.delete_lap)
-        self.laps_display.controls.append(lap_card)
+        self.laps_display.controls.insert(0, lap_card)
         self.laps_heading.visible = True
 
     def delete_lap(self, lap_card):
