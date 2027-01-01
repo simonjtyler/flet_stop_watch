@@ -8,8 +8,8 @@
 [ ] Add alarms for timers
 [x] Delete timer not working - Fix!
 - Android: 
-  [ ] Fix icon to be large one! 
-  [ ] Make keyboard numeric when adding timers
+  [x] Fix icon to be large one! 
+  [x] Make keyboard numeric when adding timers
 - Windows:
   [x] Show the app icon in the title bar and taskbar
   [ ] Check the large icon shows in File Explorer (needs a Windows build)
