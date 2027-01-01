@@ -115,7 +115,11 @@ class TimerView(ft.Container):
         self.expand = True
         self.timers = ft.Column([], expand=True, scroll=ft.ScrollMode.AUTO)
         self.duration_input = ft.TextField(
-            label="Duration (seconds)", expand=True, on_submit=self.add_timer, value=""
+            label="Duration (seconds)",
+            expand=True,
+            on_submit=self.add_timer,
+            value="",
+            keyboard_type=ft.KeyboardType.DATETIME,  # on Android, numbers and a colon
         )
         self.add_button = ft.Button("Add Timer", on_click=self.add_timer)
         self.content = ft.Column(
