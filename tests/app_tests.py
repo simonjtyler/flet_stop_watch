@@ -68,6 +68,37 @@ class PageTests(AppTests):
         self.assertEqual(self.window.page.theme_mode, ft.ThemeMode.LIGHT)
 
 
+class WorldClockTests(AppTests):
+    async def test_add_and_delete_a_city(self):
+        self.assertNotShows("Tokyo")
+        await self.window.choose("Add a city", "Tokyo")
+        self.assertShows("Tokyo")
+        await self.window.click("Delete city")
+        self.assertNotShows("Tokyo")
+
+    async def test_a_city_can_only_be_added_once(self):
+        await self.window.choose("Add a city", "Tokyo")
+        with self.assertRaises(AssertionError):  # it isn't in the list any more
+            await self.window.choose("Add a city", "Tokyo")
+        await self.window.click("Delete city")
+        await self.window.choose("Add a city", "Tokyo")
+        self.assertShows("Tokyo")
+
+    async def test_a_redraw_while_choosing_a_city(self):
+        """The clock can redraw after the list changes, but before the app hears of it."""
+        await self.window.choose("Add a city", "Tokyo", delay=1.1)
+        self.assertShows("Tokyo")
+
+    async def test_cities_are_kept_while_another_page_is_shown(self):
+        await self.window.choose("Add a city", "Tokyo")
+        await self.window.choose("Add a city", "Paris")
+        await self.window.click("Timer")
+        self.assertNotShows("Paris")
+        await self.window.click("Clock")
+        self.assertShows("Tokyo")
+        self.assertShows("Paris")
+
+
 class StopwatchTests(AppTests):
     async def asyncSetUp(self):
         await super().asyncSetUp()
