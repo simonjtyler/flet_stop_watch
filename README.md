@@ -58,6 +58,7 @@ For more details on running the app, refer to the [Getting Started Guide](https:
 
 The icons are drawn as SVG files in the `icons` folder: `large.svg` has the full detail,
 and `medium.svg` and `small.svg` are simpler so that they stay clear at small sizes.
+`android.svg` leaves room around the edge, because Android cuts icons to a circle.
 After changing one, make the icon files in `src/assets` again with:
 
 ```

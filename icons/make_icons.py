@@ -34,6 +34,7 @@ def draw(name, size):
 
 def main():
     draw("large.svg", 1024).save(ASSETS / "icon.png")
+    draw("android.svg", 1024).save(ASSETS / "icon_android.png")
     draw("large.svg", 1152).save(ASSETS / "splash_android.png")
 
     images = [draw(name, size) for name, sizes in ICO_DRAWINGS.items() for size in sizes]
