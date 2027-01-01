@@ -1,22 +1,22 @@
-"""Tests that use the whole app as a person would, by clicking and typing."""
+"""Tests that use the whole app as a person would, by clicking and typing.
+
+Both versions of the app must pass these. test_procedural.py and test_declarative.py run
+them, each with its own version.
+"""
 
 import asyncio
-import sys
-import unittest
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import flet as ft
 from fake_window import FakeWindow
-from main import main
 
 
-class AppTestCase(unittest.IsolatedAsyncioTestCase):
+class AppTests:
     """Opens the app before each test."""
 
+    main = None  # the function that starts the app, set in the files that run these tests
+
     async def asyncSetUp(self):
-        self.window = FakeWindow(main)
+        self.window = FakeWindow(self.main)
 
     def assertShows(self, words):
         self.assertTrue(self.window.shows(words), f"{words!r} is not shown")
@@ -25,7 +25,7 @@ class AppTestCase(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.window.shows(words), f"{words!r} is shown")
 
 
-class PageTests(AppTestCase):
+class PageTests(AppTests):
     async def test_opens_on_the_clock(self):
         self.assertShows("Current Time")
         self.assertNotShows("Add Timer")
@@ -50,8 +50,9 @@ class PageTests(AppTestCase):
         await self.window.click("Add Timer")
         await self.window.click("Start")
         await self.window.close()
-        redrawing = [t for t in asyncio.all_tasks() if "._redraw()" in str(t)]
-        self.assertEqual(redrawing, [])
+        running = [task.get_coro().__name__ for task in asyncio.all_tasks()]
+        self.assertNotIn("_redraw", running)  # its name in the procedural version
+        self.assertNotIn("redraw", running)  # and in the declarative one
 
     async def test_matches_the_device_until_the_button_is_clicked(self):
         page = self.window.page
@@ -67,7 +68,7 @@ class PageTests(AppTestCase):
         self.assertEqual(self.window.page.theme_mode, ft.ThemeMode.LIGHT)
 
 
-class StopwatchTests(AppTestCase):
+class StopwatchTests(AppTests):
     async def asyncSetUp(self):
         await super().asyncSetUp()
         await self.window.click("Stopwatch")
@@ -94,9 +95,8 @@ class StopwatchTests(AppTestCase):
         for _ in range(3):
             await self.window.click("Lap")
             await asyncio.sleep(0.01)
-        app = self.window.page.controls[0]
-        laps = app.stopwatch_view.laps_display.controls
-        times = [lap.lap_time for lap in laps]
+        times = self.window.times()[1:]  # the first is the stopwatch itself
+        self.assertEqual(len(times), 3)
         self.assertEqual(times, sorted(times, reverse=True))
 
     async def test_lap_does_nothing_until_started(self):
@@ -104,7 +104,7 @@ class StopwatchTests(AppTestCase):
         self.assertNotShows("Laps:")
 
 
-class TimerTests(AppTestCase):
+class TimerTests(AppTests):
     async def asyncSetUp(self):
         await super().asyncSetUp()
         await self.window.click("Timer")
@@ -112,10 +112,6 @@ class TimerTests(AppTestCase):
     async def add_timer(self, duration):
         await self.window.type("Duration (seconds)", duration)
         await self.window.click("Add Timer")
-
-    def time_shown(self):
-        app = self.window.page.controls[0]
-        return app.stopwatch_view.elapsed_time_display.value
 
     async def test_add_and_delete(self):
         await self.add_timer("1:30")
@@ -158,10 +154,6 @@ class TimerTests(AppTestCase):
         await self.window.click("Start")
         await self.window.wait_for("Time's up!")
         await self.window.click("Stopwatch")
-        before = self.time_shown()
+        before = self.window.times()
         await asyncio.sleep(0.1)
-        self.assertNotEqual(self.time_shown(), before)
-
-
-if __name__ == "__main__":
-    unittest.main()
+        self.assertNotEqual(self.window.times(), before)

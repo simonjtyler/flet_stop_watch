@@ -1,0 +1,94 @@
+"""Puts the three pages together, in the procedural style."""
+
+import flet as ft
+from procedural.homeview import HomeView
+from procedural.stopwatchview import StopwatchView
+from procedural.timerview import TimerView
+from window import set_up_window
+
+
+class StopWatch_App(ft.Container):
+    """Holds the three pages, the navigation bar and the app bar.
+
+    All three pages always exist. Changing page shows one and hides the others, so a
+    stopwatch or countdown keeps running while another page is on the screen.
+    """
+
+    def __init__(self, page: ft.Page, **kwargs):
+        super().__init__(**kwargs)
+        self.expand = True  # fill the window, so that long lists can scroll
+
+        # Each view needs to be defined here, put in the app_views list,
+        # and, if accessed from the navbar, set reference put in the data dict
+        self.home_view = HomeView(visible=True)
+        self.stopwatch_view = StopwatchView(visible=False)
+        self.timer_view = TimerView(visible=False)
+        self.app_views = [self.home_view, self.stopwatch_view, self.timer_view]
+        self.content = ft.Row(self.app_views)
+
+        page.navigation_bar = ft.NavigationBar(
+            destinations=[
+                ft.NavigationBarDestination(
+                    icon=ft.Icons.ACCESS_TIME,
+                    selected_icon=ft.Icon(ft.Icons.ACCESS_TIME, color=ft.Colors.BLUE),
+                    label="Clock",
+                    data={"view": self.home_view},
+                ),
+                ft.NavigationBarDestination(
+                    icon=ft.Icons.TIMER_OUTLINED,
+                    selected_icon=ft.Icon(
+                        ft.Icons.TIMER_OUTLINED, color=ft.Colors.BLUE
+                    ),
+                    label="Stopwatch",
+                    data={"view": self.stopwatch_view},
+                ),
+                ft.NavigationBarDestination(
+                    icon=ft.Icons.TIMELAPSE,
+                    selected_icon=ft.Icon(ft.Icons.TIMELAPSE, color=ft.Colors.BLUE),
+                    label="Timer",
+                    data={"view": self.timer_view},
+                ),
+            ],
+            on_change=self.handle_navbar,
+        )
+        self._set_app_bar(page)
+        page.on_close = self.handle_close
+
+    def _set_app_bar(self, page: ft.Page):
+        """Create the bar at the top, with its button for light or dark mode."""
+        page.appbar = ft.AppBar(
+            title=ft.Text("Clock"),
+            actions=[
+                ft.IconButton(
+                    ft.Icons.WB_SUNNY_OUTLINED,
+                    tooltip="Light or dark mode",
+                    on_click=self.toggle_light_dark,
+                ),
+            ],
+        )
+
+    def toggle_light_dark(self, e: ft.Event[ft.IconButton]):
+        """Switch between light and dark mode."""
+        if self.page.theme_mode == ft.ThemeMode.SYSTEM:  # still matching the device
+            is_dark = self.page.platform_brightness == ft.Brightness.DARK
+        else:
+            is_dark = self.page.theme_mode == ft.ThemeMode.DARK
+        self.page.theme_mode = ft.ThemeMode.LIGHT if is_dark else ft.ThemeMode.DARK
+
+    def handle_navbar(self, e: ft.Event[ft.NavigationBar]):
+        """Handle the navigation bar selection and update the visible view."""
+        destination = e.control.destinations[e.control.selected_index]
+        for view in self.app_views:
+            view.visible = view is destination.data["view"]
+        self.page.appbar.title.value = destination.label  # type: ignore
+
+    def handle_close(self, e: ft.Event[ft.Page]):
+        """Stop all the redrawing. Flet calls this once the window has gone."""
+        for view in self.app_views:
+            view.will_unmount()
+
+
+def main(page: ft.Page):
+    """Put the app in the window. Flet calls this when the app starts."""
+    set_up_window(page)
+    page.add(StopWatch_App(page))

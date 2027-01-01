@@ -8,6 +8,8 @@ import asyncio
 
 import flet as ft
 import msgpack
+from flet.components.component import Component
+from flet.controls.context import _context_page
 from flet.messaging.connection import Connection
 from flet.messaging.protocol import (
     MessageAction,
@@ -16,6 +18,9 @@ from flet.messaging.protocol import (
 )
 from flet.messaging.session import Session
 from flet.pubsub.pubsub_hub import PubSubHub
+
+# The declarative version redraws just after a click, not during it
+REDRAW_WAIT = 0.03  # seconds
 
 
 class FakeWindow(Connection):
@@ -29,6 +34,7 @@ class FakeWindow(Connection):
         self._session = Session(self)
         self.page = self._session.page
         _encode(self._session.get_page_patch())  # a window gets the empty page first
+        _context_page.set(self.page)  # how components find the page they are on
         main(self.page)
 
     async def click(self, words):
@@ -36,6 +42,7 @@ class FakeWindow(Connection):
         for control in self._visible_controls():
             if words in _words_on(control) and getattr(control, "on_click", None):
                 await self._session.dispatch_event(control._i, "click", None)
+                await asyncio.sleep(REDRAW_WAIT)
                 return
         await self._click_tab(words)
 
@@ -45,6 +52,7 @@ class FakeWindow(Connection):
             if isinstance(control, ft.TextField) and control.label == label:
                 self._session.apply_patch(control._i, {"value": text})
                 await self._session.dispatch_event(control._i, "change", text)
+                await asyncio.sleep(REDRAW_WAIT)
                 return
         raise AssertionError(f"There is no box labelled {label!r}")
 
@@ -62,6 +70,11 @@ class FakeWindow(Connection):
         """
         on_page = any(words in _words_on(c) for c in self._visible_controls())
         return on_page and words in self._received
+
+    def times(self):
+        """All the times on the page, such as 00:01:30.0, from top to bottom."""
+        texts = [c.value for c in self._visible_controls() if isinstance(c, ft.Text)]
+        return [text for text in texts if text.count(":") == 2]
 
     async def wait_for(self, words, seconds=2):
         """Wait until the words are shown. Fail if they take too long."""
@@ -82,18 +95,25 @@ class FakeWindow(Connection):
             )
 
     async def _click_tab(self, words):
-        bar = self.page.navigation_bar
+        bar = self._view().navigation_bar
         for index, tab in enumerate(bar.destinations):
             if tab.label == words:
                 self._session.apply_patch(bar._i, {"selected_index": index})
                 await self._session.dispatch_event(bar._i, "change", index)
+                await asyncio.sleep(REDRAW_WAIT)
                 return
         raise AssertionError(f"There is nothing to click called {words!r}")
 
     def _visible_controls(self):
-        yield from _walk(self.page.appbar)
-        for control in self.page.controls:
+        view = self._view()
+        yield from _walk(view.appbar)
+        for control in view.controls:
             yield from _walk(control)
+
+    def _view(self):
+        """What fills the window: the two bars and the controls between them."""
+        views = _contents(self.page.views)
+        return _contents(views[0] if isinstance(views, list) else views)
 
 
 def _encode(data):
@@ -108,8 +128,16 @@ def _encode(data):
     return msgpack.unpackb(data, ext_hook=decode_ext_from_msgpack, strict_map_key=False)
 
 
+def _contents(control):
+    """Give what a component describes. Anything else is already what it seems."""
+    while isinstance(control, Component):
+        control = control._b
+    return control
+
+
 def _walk(control):
     """Give a control and everything inside it, leaving out what is hidden."""
+    control = _contents(control)
     if not control.visible:
         return
     yield control
@@ -117,7 +145,7 @@ def _walk(control):
     inside += getattr(control, "controls", [])
     inside += getattr(control, "actions", [])
     for child in inside:
-        if isinstance(child, ft.Control):
+        if isinstance(child, (ft.Control, Component)):
             yield from _walk(child)
 
 
