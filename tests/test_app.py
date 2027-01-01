@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import flet as ft
 from fake_window import FakeWindow
 from main import main
 
@@ -34,12 +35,18 @@ class PageTests(AppTestCase):
         self.assertShows("Add Timer")
         self.assertNotShows("Current Time")
 
+    async def test_matches_the_device_until_the_button_is_clicked(self):
+        page = self.window.page
+        self.assertEqual(page.theme_mode, ft.ThemeMode.SYSTEM)
+        page.platform_brightness = ft.Brightness.DARK
+        await self.window.click("Light or dark mode")
+        self.assertEqual(page.theme_mode, ft.ThemeMode.LIGHT)
+
     async def test_light_and_dark_mode(self):
-        before = self.window.page.theme_mode
         await self.window.click("Light or dark mode")
-        self.assertNotEqual(self.window.page.theme_mode, before)
+        self.assertEqual(self.window.page.theme_mode, ft.ThemeMode.DARK)
         await self.window.click("Light or dark mode")
-        self.assertEqual(self.window.page.theme_mode, before)
+        self.assertEqual(self.window.page.theme_mode, ft.ThemeMode.LIGHT)
 
 
 class StopwatchTests(AppTestCase):

@@ -55,12 +55,6 @@ class StopWatch_App(ft.Container):
 
     def _set_app_bar(self, page: ft.Page):
         """Create the bar at the top, with its button for light or dark mode."""
-        # Set up the page theme based on platform brightness so the toggle works correctly
-        if page.theme_mode == ft.ThemeMode.LIGHT:
-            page.theme_mode = ft.ThemeMode.DARK
-        else:
-            page.theme_mode = ft.ThemeMode.LIGHT
-
         page.appbar = ft.AppBar(
             title=ft.Text("World Clock"),
             actions=[
@@ -74,10 +68,11 @@ class StopWatch_App(ft.Container):
 
     def toggle_light_dark(self, e: ft.Event[ft.IconButton]):
         """Switch between light and dark mode."""
-        if self.page.theme_mode == ft.ThemeMode.LIGHT:
-            self.page.theme_mode = ft.ThemeMode.DARK
+        if self.page.theme_mode == ft.ThemeMode.SYSTEM:  # still matching the device
+            is_dark = self.page.platform_brightness == ft.Brightness.DARK
         else:
-            self.page.theme_mode = ft.ThemeMode.LIGHT
+            is_dark = self.page.theme_mode == ft.ThemeMode.DARK
+        self.page.theme_mode = ft.ThemeMode.LIGHT if is_dark else ft.ThemeMode.DARK
 
     def handle_navbar(self, e: ft.Event[ft.NavigationBar]):
         """Handle the navigation bar selection and update the visible view."""
