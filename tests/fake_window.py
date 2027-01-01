@@ -1,0 +1,115 @@
+"""A pretend window, so that tests can use the whole app without opening a real one.
+
+Flet normally sends the page to a window, and the window sends clicks back. FakeWindow
+takes the window's place. It finds things by the words on them, as a person would.
+"""
+
+import asyncio
+
+import flet as ft
+import msgpack
+from flet.messaging.connection import Connection
+from flet.messaging.protocol import (
+    MessageAction,
+    configure_encode_object_for_msgpack,
+    decode_ext_from_msgpack,
+)
+from flet.messaging.session import Session
+from flet.pubsub.pubsub_hub import PubSubHub
+
+
+class FakeWindow(Connection):
+    """Opens the app, then clicks, types and reads what is shown."""
+
+    def __init__(self, main):
+        super().__init__()
+        self.loop = asyncio.get_running_loop()
+        self.pubsubhub = PubSubHub()
+        self._received = ""  # everything the app has sent, as one long string
+        self._session = Session(self)
+        self.page = self._session.page
+        _encode(self._session.get_page_patch())  # a window gets the empty page first
+        main(self.page)
+
+    async def click(self, words):
+        """Click the first button, tab or icon with these words on it."""
+        for control in self._visible_controls():
+            if words in _words_on(control) and getattr(control, "on_click", None):
+                await self._session.dispatch_event(control._i, "click", None)
+                return
+        await self._click_tab(words)
+
+    async def type(self, label, text):
+        """Replace the text in the box with this label."""
+        for control in self._visible_controls():
+            if isinstance(control, ft.TextField) and control.label == label:
+                self._session.apply_patch(control._i, {"value": text})
+                return
+        raise AssertionError(f"There is no box labelled {label!r}")
+
+    def shows(self, words):
+        """Whether these words are on the page, and the app has sent them."""
+        on_page = any(words in _words_on(c) for c in self._visible_controls())
+        return on_page and words in self._received
+
+    async def wait_for(self, words, seconds=2):
+        """Wait until the words are shown. Fail if they take too long."""
+        for _ in range(seconds * 100):
+            if self.shows(words):
+                return
+            await asyncio.sleep(0.01)
+        raise AssertionError(f"{words!r} was not shown within {seconds} seconds")
+
+    def send_message(self, message):
+        """Flet calls this to send something to the window."""
+        body = _encode(message.body)
+        self._received += str(body)
+        if message.action == MessageAction.INVOKE_METHOD:
+            # The app waits for an answer to requests such as focus(), so say "done"
+            self._session.handle_invoke_method_results(
+                body["control_id"], body["call_id"], None, None
+            )
+
+    async def _click_tab(self, words):
+        bar = self.page.navigation_bar
+        for index, tab in enumerate(bar.destinations):
+            if tab.label == words:
+                self._session.apply_patch(bar._i, {"selected_index": index})
+                await self._session.dispatch_event(bar._i, "change", index)
+                return
+        raise AssertionError(f"There is nothing to click called {words!r}")
+
+    def _visible_controls(self):
+        yield from _walk(self.page.appbar)
+        for control in self.page.controls:
+            yield from _walk(control)
+
+
+def _encode(data):
+    """Turn data into bytes and back, leaving what a real window would receive.
+
+    This can't be skipped. Flet notes what it has sent as it makes the bytes, and
+    uses that to work out what has changed next time.
+    """
+    data = msgpack.packb(
+        data, default=configure_encode_object_for_msgpack(ft.BaseControl)
+    )
+    return msgpack.unpackb(data, ext_hook=decode_ext_from_msgpack, strict_map_key=False)
+
+
+def _walk(control):
+    """Give a control and everything inside it, leaving out what is hidden."""
+    if not control.visible:
+        return
+    yield control
+    inside = [getattr(control, name, None) for name in ("title", "content")]
+    inside += getattr(control, "controls", [])
+    inside += getattr(control, "actions", [])
+    for child in inside:
+        if isinstance(child, ft.Control):
+            yield from _walk(child)
+
+
+def _words_on(control):
+    names = ("value", "content", "label", "error", "tooltip")
+    return [getattr(control, name, None) for name in names]

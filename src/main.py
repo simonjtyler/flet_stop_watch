@@ -67,6 +67,7 @@ class StopWatch_App(ft.Container):
             actions=[
                 ft.IconButton(
                     ft.Icons.WB_SUNNY_OUTLINED,
+                    tooltip="Light or dark mode",
                     on_click=self.toggle_light_dark,
                 ),
             ],
@@ -104,4 +105,5 @@ def main(page: ft.Page):
     page.add(StopWatch_App(page))
 
 
-ft.run(main)
+if __name__ == "__main__":
+    ft.run(main)

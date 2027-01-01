@@ -67,8 +67,12 @@ uv run icons/make_icons.py
 ## Run the tests
 
 ```
-python -m unittest discover -s tests
+uv run python -m unittest discover -s tests
 ```
+
+- `test_timekeeping.py` and `test_helpers.py` check one small piece of code at a time
+- `test_app.py` uses the whole app by clicking and typing, through the pretend window in
+  `fake_window.py`, so nothing opens on the screen
 
 ## Build the app
 
