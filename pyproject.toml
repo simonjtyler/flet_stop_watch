@@ -33,9 +33,3 @@ path = "src"
 dev = [
     "flet[all]==1.2.0",
 ]
-
-[tool.poetry]
-package-mode = false
-
-[tool.poetry.group.dev.dependencies]
-flet = {extras = ["all"], version = "1.2.0"}
