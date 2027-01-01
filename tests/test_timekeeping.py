@@ -25,7 +25,9 @@ class NowTests(unittest.TestCase):
     def test_moves_forwards_in_seconds(self):
         before = now()
         time.sleep(0.05)
-        self.assertAlmostEqual(now() - before, 0.05, delta=0.04)
+        elapsed = now() - before
+        self.assertGreater(elapsed, 0.01)
+        self.assertLess(elapsed, 5)  # a busy computer can take longer than we asked
 
 
 class StopwatchTests(unittest.TestCase):

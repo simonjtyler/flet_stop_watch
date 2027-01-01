@@ -57,6 +57,22 @@ class FakeWindow(Connection):
                 return
         raise AssertionError(f"There is no box labelled {label!r}")
 
+    async def choose(self, label, option, delay=0):
+        """Choose an option from the drop-down list with this label.
+
+        delay is the time in seconds between the list changing and the app being told.
+        """
+        for control in self._visible_controls():
+            if isinstance(control, ft.Dropdown) and control.label == label:
+                if option not in [offered.key for offered in control.options]:
+                    raise AssertionError(f"{option!r} is not in the list {label!r}")
+                self._session.apply_patch(control._i, {"value": option, "text": option})
+                await asyncio.sleep(delay)
+                await self._session.dispatch_event(control._i, "select", option)
+                await asyncio.sleep(REDRAW_WAIT)
+                return
+        raise AssertionError(f"There is no list labelled {label!r}")
+
     async def close(self):
         """Close the window, which ends the app."""
         await asyncio.sleep(0.05)  # time for the app to finish what it was doing

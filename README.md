@@ -13,6 +13,7 @@ It is a demonstration project for students. It shows how to:
 
 ## Features
 - Three page app for local time, stopwatch and multiple timers
+- World clock: add cities to see the time there
 - Create, start, pause, reset, and delete timers
 - An alarm when a timer finishes, whichever page is on the screen
 - Start, stop, lap, and reset the stopwatch
@@ -55,7 +56,7 @@ Activate it with `.venv\Scripts\activate` on Windows, or `source .venv/bin/activ
 macOS and Linux. Then install Flet and run the app:
 
 ```
-pip install "flet[all]==1.2.0" flet-audio==1.2.0
+pip install "flet[all]==1.2.0" flet-audio==1.2.0 tzdata
 flet run
 ```
 
@@ -76,14 +77,15 @@ src/
   procedural/           app.py, homeview.py, stopwatchview.py, timerview.py
   declarative/          app.py, homeview.py, stopwatchview.py, timerview.py
   timekeeping.py        measures time, with no knowledge of the screen
+  worldtime.py          works out the time in other cities
   alarm.py              plays a sound and shows a message when a timer finishes
   helpers.py            converts between seconds and text
   window.py             sets the window's title, size and icon
 ```
 
 In each version, `app.py` puts the pages together, and the other three files are the pages.
-Both versions share `timekeeping.py`, `alarm.py`, `helpers.py` and `window.py`. They can,
-because none of those files needs to know how the pages are drawn.
+Both versions share `timekeeping.py`, `worldtime.py`, `alarm.py`, `helpers.py` and
+`window.py`. They can, because none of those files needs to know how the pages are drawn.
 
 ## Two versions of the same app
 
@@ -123,7 +125,8 @@ and its controls. All three pages exist all the time, and only the chosen one is
 ```mermaid
 flowchart TD
     main["main()"] --> App["App<br>shows the chosen page"]
-    App --> HomeView["HomeView<br>clock"]
+    App --> HomeView["HomeView<br>clock, and list of cities"]
+    HomeView --> CityCard["CityCard<br>one for each city"]
     App --> StopwatchView["StopwatchView<br>stopwatch and buttons"]
     App --> TimerView["TimerView<br>box for adding timers"]
     StopwatchView --> LapCard["LapCard<br>one for each lap"]
@@ -152,7 +155,9 @@ calls it again whenever its data changes. The rounded boxes hold the data.
 ```mermaid
 flowchart TD
     main["main()"] --> App["App<br>describes the chosen page"]
-    App --> HomePage["HomePage<br>clock"]
+    App --> HomePage["HomePage<br>clock, and list of cities"]
+    HomePage --> CityCard["CityCard<br>one for each city"]
+    App -.->|keeps| cities(["cities<br>list of names"])
     App --> StopwatchPage["StopwatchPage<br>buttons"]
     App --> TimerPage["TimerPage<br>box for adding timers"]
     StopwatchPage --> ElapsedTime["ElapsedTime<br>only this redraws quickly"]
@@ -244,7 +249,7 @@ uv run sounds/make_alarm.py
 uv run python -m unittest discover -s tests
 ```
 
-- `test_timekeeping.py` and `test_helpers.py` check one small piece of code at a time
+- `test_timekeeping.py`, `test_worldtime.py` and `test_helpers.py` check one small piece of code at a time
 - `app_tests.py` uses the whole app by clicking and typing, through the pretend window in
   `fake_window.py`, so nothing opens on the screen
 - `test_procedural.py` and `test_declarative.py` run `app_tests.py` on each version, to

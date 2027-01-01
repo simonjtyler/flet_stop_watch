@@ -32,10 +32,11 @@ def tab(label, icon):
 def App(alarm: Alarm):
     """The whole app: the two bars, and whichever page is chosen.
 
-    Only the chosen page exists. The stopwatch and timers are kept here, and not in their
-    pages, so that they carry on while another page is on the screen.
+    Only the chosen page exists. The cities, stopwatch and timers are kept here, and not in
+    their pages, so that they are still there after another page has been on the screen.
     """
     page_number, set_page_number = ft.use_state(0)
+    cities, set_cities = ft.use_state([])
     stopwatch, _ = ft.use_state(StopwatchState)
     timers, _ = ft.use_state(TimersState)
     page = ft.context.page
@@ -52,7 +53,7 @@ def App(alarm: Alarm):
     ft.use_effect(watch_timers, [])  # starts with the app
 
     if page_number == 0:
-        title, chosen_page = "Clock", HomePage()
+        title, chosen_page = "Clock", HomePage(cities, set_cities)
     elif page_number == 1:
         title, chosen_page = "Stopwatch", StopwatchPage(stopwatch)
     else:

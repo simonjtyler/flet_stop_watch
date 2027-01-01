@@ -14,6 +14,10 @@ class DeclarativePageTests(app_tests.PageTests, unittest.IsolatedAsyncioTestCase
     main = staticmethod(main)
 
 
+class DeclarativeWorldClockTests(app_tests.WorldClockTests, unittest.IsolatedAsyncioTestCase):
+    main = staticmethod(main)
+
+
 class DeclarativeStopwatchTests(app_tests.StopwatchTests, unittest.IsolatedAsyncioTestCase):
     main = staticmethod(main)
 

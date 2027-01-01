@@ -14,6 +14,10 @@ class ProceduralPageTests(app_tests.PageTests, unittest.IsolatedAsyncioTestCase)
     main = staticmethod(main)
 
 
+class ProceduralWorldClockTests(app_tests.WorldClockTests, unittest.IsolatedAsyncioTestCase):
+    main = staticmethod(main)
+
+
 class ProceduralStopwatchTests(app_tests.StopwatchTests, unittest.IsolatedAsyncioTestCase):
     main = staticmethod(main)
 
