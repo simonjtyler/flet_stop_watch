@@ -104,3 +104,7 @@ it needs. Add `-v` to see what it is doing.
 
 The finished app goes in the `build` folder. The guides explain how to sign an app and
 put it in an app store.
+
+## Licence
+
+You can use, change and share this code under the [MIT licence](LICENSE).
