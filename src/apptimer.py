@@ -36,7 +36,7 @@ class AppTimer:
 
     def _run(self):
         while self._running:
-            for callback in self._subscribers:
+            for callback in list(self._subscribers):  # callbacks may unsubscribe
                 logging.info(f"Timer callback for: {callback.__self__}")
                 try:
                     callback()
