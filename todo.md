@@ -11,4 +11,7 @@
   [ ] Fix icon to be large one! 
   [ ] Make keyboard numeric when adding timers
 - Windows:
-  [ ] Fix icon to be large one in File Explorer and Taskbar, but small one in app icon
+  [x] Show the app icon in the title bar and taskbar
+  [ ] Check the large icon shows in File Explorer (needs a Windows build)
+- Web:
+  [ ] Check the app works in a browser
