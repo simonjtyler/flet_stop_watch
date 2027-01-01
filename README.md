@@ -5,9 +5,11 @@ This is a simple clock, stopwatch and timer app built with [Flet](https://flet.d
 It is a demonstration project for students. It shows how to:
 
 - **set up a standard multipage app**, with a navigation bar to change pages. Start with
-  `main.py`
+  `app.py`
 - **use timers inside an app**, so that several can run at once while the buttons still
   work, using `async` and `await`. Start with `timekeeping.py`, then `timerview.py`
+- **write the same app in two styles**, procedural and declarative, so that you can
+  [compare them](#two-versions-of-the-same-app)
 
 ## Features
 - Three page app for local time, stopwatch and multiple timers
@@ -32,6 +34,12 @@ Run as a web app:
 
 ```
 uv run flet run --web
+```
+
+These run the procedural version. To run the declarative one, add its file name:
+
+```
+uv run flet run src/main_declarative.py
 ```
 
 ### pip
@@ -60,11 +68,129 @@ For the other `flet` and `python` commands on this page, leave out `uv run`.
 
 ## How the code is organised
 
-- `timekeeping.py` measures time, with no knowledge of the screen
-- `homeview.py`, `stopwatchview.py` and `timerview.py` are the three pages.
-  Each has an async loop that redraws the time, then sleeps so that other code can run
-- `helpers.py` converts between seconds and text
-- `main.py` puts the pages together and starts the app
+```
+src/
+  main.py               starts the procedural version
+  main_declarative.py   starts the declarative version
+  procedural/           app.py, homeview.py, stopwatchview.py, timerview.py
+  declarative/          app.py, homeview.py, stopwatchview.py, timerview.py
+  timekeeping.py        measures time, with no knowledge of the screen
+  helpers.py            converts between seconds and text
+  window.py             sets the window's title, size and icon
+```
+
+In each version, `app.py` puts the pages together, and the other three files are the pages.
+Both versions share `timekeeping.py`, `helpers.py` and `window.py`. They can, because none
+of those files draws anything on the page.
+
+## Two versions of the same app
+
+Both versions look the same and do the same things. The difference is how the screen is
+kept up to date:
+
+- **Procedural**: when something happens, your code changes each part of the screen that
+  needs to change
+- **Declarative**: when something happens, your code changes the data. You have already
+  described how the page should look for any data, so Flet works out what to change
+
+Here is the stopwatch being started in each style:
+
+```python
+# Procedural: change the stopwatch, then every control that it affects
+self.stopwatch.start()
+self.start_stop_button.content = "Stop"
+self.lap_button.disabled = False
+self.reset_button.disabled = True
+```
+
+```python
+# Declarative: change the data...
+self.stopwatch.start()
+self.running = True
+
+# ...and the page is described in terms of the data
+ft.Button("Stop" if running else "Start", on_click=state.start_stop)
+ft.Button("Lap", on_click=state.record_lap, disabled=not running)
+```
+
+### The procedural version
+
+Each box below `main()` is a class. An object is made once and then changed, so it holds both its data
+and its controls. All three pages exist all the time, and only the chosen one is visible.
+
+```mermaid
+flowchart TD
+    main["main()"] --> App["App<br>shows the chosen page"]
+    App --> HomeView["HomeView<br>clock"]
+    App --> StopwatchView["StopwatchView<br>stopwatch and buttons"]
+    App --> TimerView["TimerView<br>box for adding timers"]
+    StopwatchView --> LapCard["LapCard<br>one for each lap"]
+    TimerView --> TimerCard["TimerCard<br>one for each timer"]
+    StopwatchView -.->|uses| Stopwatch(["Stopwatch"])
+    TimerCard -.->|uses| Countdown(["Countdown"])
+    subgraph shared ["timekeeping.py"]
+        Stopwatch
+        Countdown
+    end
+```
+
+A click goes to a method, which changes the controls itself:
+
+```mermaid
+flowchart LR
+    click["Click Start"] --> method["Method changes<br>the stopwatch"] --> controls["Method changes<br>each control"] --> screen["Flet updates<br>the screen"]
+```
+
+### The declarative version
+
+Each square box is a function, called a component, that describes part of the page. Flet
+calls it again whenever its data changes. The rounded boxes hold the data.
+
+```mermaid
+flowchart TD
+    main["main()"] --> App["App<br>describes the chosen page"]
+    App --> HomePage["HomePage<br>clock"]
+    App --> StopwatchPage["StopwatchPage<br>buttons"]
+    App --> TimerPage["TimerPage<br>box for adding timers"]
+    StopwatchPage --> ElapsedTime["ElapsedTime<br>only this redraws quickly"]
+    StopwatchPage --> LapCard["LapCard<br>one for each lap"]
+    TimerPage --> TimerCard["TimerCard<br>one for each timer"]
+    TimerCard --> RemainingTime["RemainingTime<br>only this redraws quickly"]
+    App -.->|keeps| StopwatchState(["StopwatchState<br>running, laps"])
+    App -.->|keeps| TimersState(["TimersState<br>list of timers"])
+    TimersState -.->|holds| TimerState(["TimerState<br>running, finished"])
+    StopwatchState -.->|uses| Stopwatch(["Stopwatch"])
+    TimerState -.->|uses| Countdown(["Countdown"])
+    subgraph shared ["timekeeping.py"]
+        Stopwatch
+        Countdown
+    end
+```
+
+Only the chosen page exists, so `App` keeps the data. If a page kept its own, changing page
+would lose it.
+
+A click goes to a method, which changes only the data:
+
+```mermaid
+flowchart LR
+    click["Click Start"] --> method["Method changes<br>the data"] --> component["Flet calls the<br>component again"] --> screen["Flet updates<br>what is different"]
+```
+
+### Where to look
+
+| | Procedural | Declarative |
+| --- | --- | --- |
+| A page is | a class | a function marked `@ft.component` |
+| The data is | in the page's object | in a class marked `@ft.observable`, or in `ft.use_state` |
+| To change the screen | change the controls | change the data |
+| To change page | make one page visible and hide the others | describe a different page |
+| A redrawing loop starts | in `did_mount`, or when you click Start | in `ft.use_effect` |
+| Good because | each step is there to read, in order | the screen can't disagree with the data |
+| Harder because | it is easy to forget a control | you need to know when Flet calls your functions |
+
+The procedural version is the easier one to start with. The declarative style is also how
+web tools such as React work.
 
 ## Change the icons
 
@@ -86,8 +212,10 @@ uv run python -m unittest discover -s tests
 ```
 
 - `test_timekeeping.py` and `test_helpers.py` check one small piece of code at a time
-- `test_app.py` uses the whole app by clicking and typing, through the pretend window in
+- `app_tests.py` uses the whole app by clicking and typing, through the pretend window in
   `fake_window.py`, so nothing opens on the screen
+- `test_procedural.py` and `test_declarative.py` run `app_tests.py` on each version, to
+  show that both do the same things
 
 ## Build the app
 
@@ -103,6 +231,9 @@ it needs. Add `-v` to see what it is doing.
 | Linux | `uv run flet build linux` | Linux, or WSL on Windows | [Linux](https://flet.dev/docs/publish/linux/) |
 | Windows | `uv run flet build windows` | Windows, with Visual Studio | [Windows](https://flet.dev/docs/publish/windows/) |
 | Web | `uv run flet build web` | Windows, macOS or Linux | [Web](https://flet.dev/docs/publish/web/static-website/) |
+
+These build the procedural version. To build the declarative one, add
+`--module-name main_declarative`.
 
 The finished app goes in the `build` folder. The guides explain how to sign an app and
 put it in an app store.
