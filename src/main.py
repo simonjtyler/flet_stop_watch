@@ -52,11 +52,12 @@ class StopWatch_App(ft.Container):
             on_change=self.handle_navbar,
         )
         self._set_app_bar(page)
+        page.on_close = self.handle_close
 
     def _set_app_bar(self, page: ft.Page):
         """Create the bar at the top, with its button for light or dark mode."""
         page.appbar = ft.AppBar(
-            title=ft.Text("World Clock"),
+            title=ft.Text("Clock"),
             actions=[
                 ft.IconButton(
                     ft.Icons.WB_SUNNY_OUTLINED,
@@ -87,6 +88,12 @@ class StopWatch_App(ft.Container):
             logging.error(f"Error handling navbar selection, {e.control=}, {error=}")
             return
 
+    def handle_close(self, e: ft.Event[ft.Page]):
+        """Stop all the redrawing. Flet calls this once the window has gone."""
+        timer_cards = self.timer_view.timers.controls
+        for control in [self.home_view, self.stopwatch_view, *timer_cards]:
+            control.will_unmount()
+
 
 def main(page: ft.Page):
     """Set up the window. Flet calls this when the app starts."""
@@ -94,6 +101,7 @@ def main(page: ft.Page):
     page.window.width = 500
     page.window.max_width = 1000
     page.window.min_width = 370
+    page.window.min_height = 400
     page.window.icon = "icon.ico"  # in the assets folder
 
     page.add(StopWatch_App(page))

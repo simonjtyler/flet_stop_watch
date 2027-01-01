@@ -48,6 +48,11 @@ class FakeWindow(Connection):
                 return
         raise AssertionError(f"There is no box labelled {label!r}")
 
+    async def close(self):
+        """Close the window, which ends the app."""
+        self._session.close()
+        await asyncio.sleep(0.05)  # time for the app to hear about it
+
     def shows(self, words):
         """Whether these words are on the page, and the app has sent them."""
         on_page = any(words in _words_on(c) for c in self._visible_controls())

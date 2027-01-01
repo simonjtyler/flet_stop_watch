@@ -35,6 +35,24 @@ class PageTests(AppTestCase):
         self.assertShows("Add Timer")
         self.assertNotShows("Current Time")
 
+    async def test_title_is_the_same_after_coming_back(self):
+        title = self.window.page.appbar.title
+        first_title = title.value
+        await self.window.click("Timer")
+        await self.window.click("Clock")
+        self.assertEqual(title.value, first_title)
+
+    async def test_closing_stops_all_the_redrawing(self):
+        await self.window.click("Stopwatch")
+        await self.window.click("Start")
+        await self.window.click("Timer")
+        await self.window.type("Duration (seconds)", "60")
+        await self.window.click("Add Timer")
+        await self.window.click("Start")
+        await self.window.close()
+        redrawing = [t for t in asyncio.all_tasks() if "._redraw()" in str(t)]
+        self.assertEqual(redrawing, [])
+
     async def test_matches_the_device_until_the_button_is_clicked(self):
         page = self.window.page
         self.assertEqual(page.theme_mode, ft.ThemeMode.SYSTEM)
