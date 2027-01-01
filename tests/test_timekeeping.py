@@ -1,10 +1,11 @@
 import sys
+import time
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from timekeeping import Countdown, Stopwatch
+from timekeeping import Countdown, Stopwatch, now
 
 
 class FakeClock:
@@ -18,6 +19,13 @@ class FakeClock:
 
     def advance(self, seconds):
         self.now += seconds
+
+
+class NowTests(unittest.TestCase):
+    def test_moves_forwards_in_seconds(self):
+        before = now()
+        time.sleep(0.05)
+        self.assertAlmostEqual(now() - before, 0.05, delta=0.04)
 
 
 class StopwatchTests(unittest.TestCase):
