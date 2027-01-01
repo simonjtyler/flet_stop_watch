@@ -23,10 +23,11 @@ def format_time(seconds, show_ms=True, decimal_places=3, sep=":"):
 def match_time_format(value):
     """Matches a time string in the format hh:mm:ss, mm:ss, or just seconds. Returns the total seconds."""
     seconds, ms = None, None
-    # Match hh:mm:ss, mm:ss, or just seconds (with optional decimal)
-    pattern_hms = r"^(\d+):(\d{1,2}):(\d{1,2})(?:\.(\d+))?$"
-    pattern_ms = r"^(\d+):(\d{1,2})(?:\.(\d+))?$"
-    pattern_s = r"^(\d+)(?:\.(\d+))?$"
+    # Match hh:mm:ss, mm:ss, or just seconds (with optional decimal). {1,2} means one or
+    # two digits, so these also keep the time under 100 hours. [0-5]?\d is 0 to 59.
+    pattern_hms = r"^(\d{1,2}):([0-5]?\d):([0-5]?\d)(?:\.(\d+))?$"
+    pattern_ms = r"^(\d{1,3}):([0-5]?\d)(?:\.(\d+))?$"
+    pattern_s = r"^(\d{0,5})(?:\.(\d+))?$"
     if match := re.match(pattern_hms, value):
         h, m, s, ms = match.groups()
         seconds = int(h) * 3600 + int(m) * 60 + int(s)
@@ -35,7 +36,7 @@ def match_time_format(value):
         seconds = int(m) * 60 + int(s)
     elif match := re.match(pattern_s, value):
         s, ms = match.groups()
-        seconds = int(s)
+        seconds = int(s or 0)  # there are no digits before the point in .5
     if seconds is not None and ms:
         seconds += float(f"0.{ms}")
     return seconds

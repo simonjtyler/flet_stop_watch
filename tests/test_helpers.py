@@ -27,10 +27,13 @@ class MatchTimeFormatTests(unittest.TestCase):
         self.assertEqual(match_time_format("90"), 90)
         self.assertEqual(match_time_format("1:30"), 90)
         self.assertEqual(match_time_format("1:01:30.5"), 3690.5)
+        self.assertEqual(match_time_format(".5"), 0.5)
 
     def test_anything_else_gives_none(self):
         self.assertIsNone(match_time_format("abc"))
         self.assertIsNone(match_time_format("-5"))
+        self.assertIsNone(match_time_format("1:75"))
+        self.assertIsNone(match_time_format("9" * 400))
 
 
 if __name__ == "__main__":
