@@ -2,7 +2,9 @@
 
 import re
 
-REDRAW_SECONDS = 1 / 30  # 30 redraws a second looks smooth
+# At least 60 redraws a second, as fast as most screens. This looks too short for 60, but
+# Windows sleeps in steps of about 0.016 seconds, and a longer sleep can take two steps.
+REDRAW_SECONDS = 0.012
 
 
 def format_time(seconds, show_ms=True, decimal_places=3, sep=":"):
