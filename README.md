@@ -12,6 +12,9 @@ This is a simple stopwatch and timer app built with [Flet](https://flet.dev/) us
 
 ### uv
 
+[Install uv](https://docs.astral.sh/uv/getting-started/installation/) first. It gets
+everything else the app needs, including Python, the first time you run it.
+
 Run as a desktop app:
 
 ```
@@ -24,27 +27,29 @@ Run as a web app:
 uv run flet run --web
 ```
 
-### Poetry
+### pip
 
-Install dependencies from `pyproject.toml`:
-
-```
-poetry install
-```
-
-Run as a desktop app:
+If you would rather not use uv, you need Python 3.10 or later. Make a virtual environment:
 
 ```
-poetry run flet run
+python -m venv .venv
 ```
 
-Run as a web app:
+Activate it with `.venv\Scripts\activate` on Windows, or `source .venv/bin/activate` on
+macOS and Linux. Then install Flet and run the app:
 
 ```
-poetry run flet run --web
+pip install "flet[all]==1.2.0"
+flet run
 ```
 
-For more details on running the app, refer to the [Getting Started Guide](https://flet.dev/docs/getting-started/).
+For the other commands on this page, leave out `uv run`.
+
+### More help
+
+- [Installing Flet](https://flet.dev/docs/getting-started/installation)
+- [Running a Flet app](https://flet.dev/docs/getting-started/running-app)
+- [Testing on a phone](https://flet.dev/docs/getting-started/testing-on-mobile), without building the app
 
 ## How the code is organised
 
@@ -77,42 +82,18 @@ uv run python -m unittest discover -s tests
 
 ## Build the app
 
-### Android
+This makes an app that people can use without installing Python. Some kinds can only be
+built on one type of computer. The first build is slow, because Flet downloads the tools
+it needs. Add `-v` to see what it is doing.
 
-```
-flet build apk -v
-```
+| For | Command | Build it on | Guide |
+| --- | --- | --- | --- |
+| Android | `uv run flet build apk` | Windows, macOS or Linux | [Android](https://flet.dev/docs/publish/android/) |
+| iOS | `uv run flet build ipa` | macOS | [iOS](https://flet.dev/docs/publish/ios/) |
+| macOS | `uv run flet build macos` | macOS | [macOS](https://flet.dev/docs/publish/macos/) |
+| Linux | `uv run flet build linux` | Linux, or WSL on Windows | [Linux](https://flet.dev/docs/publish/linux/) |
+| Windows | `uv run flet build windows` | Windows, with Visual Studio | [Windows](https://flet.dev/docs/publish/windows/) |
+| Web | `uv run flet build web` | Windows, macOS or Linux | [Web](https://flet.dev/docs/publish/web/static-website/) |
 
-For more details on building and signing `.apk` or `.aab`, refer to the [Android Packaging Guide](https://flet.dev/docs/publish/android/).
-
-### iOS
-
-```
-flet build ipa -v
-```
-
-For more details on building and signing `.ipa`, refer to the [iOS Packaging Guide](https://flet.dev/docs/publish/ios/).
-
-### macOS
-
-```
-flet build macos -v
-```
-
-For more details on building macOS package, refer to the [macOS Packaging Guide](https://flet.dev/docs/publish/macos/).
-
-### Linux
-
-```
-flet build linux -v
-```
-
-For more details on building Linux package, refer to the [Linux Packaging Guide](https://flet.dev/docs/publish/linux/).
-
-### Windows
-
-```
-flet build windows -v
-```
-
-For more details on building Windows package, refer to the [Windows Packaging Guide](https://flet.dev/docs/publish/windows/).
+The finished app goes in the `build` folder. The guides explain how to sign an app and
+put it in an app store.
