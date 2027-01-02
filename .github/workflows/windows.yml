@@ -1,0 +1,27 @@
+# Builds the Windows app on GitHub, for anyone without Visual Studio.
+# To start it: on GitHub, choose Actions, "Windows app", then "Run workflow".
+# When it finishes, download the app from the bottom of the run's page.
+name: Windows app
+
+on: workflow_dispatch # only when someone starts it
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: 1 # lets Flet print symbols such as ticks
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+      - run: uv run flet build windows --yes --no-rich-output -v
+      - uses: actions/upload-artifact@v7
+        with:
+          name: stop-watch-windows
+          path: build/windows
+          if-no-files-found: error
