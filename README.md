@@ -276,6 +276,11 @@ These build the procedural version. To build the declarative one, add
 The finished app goes in the `build` folder. The guides explain how to sign an app and
 put it in an app store.
 
+GitHub can build the Windows app for you, so you don't need Visual Studio. In your own
+copy of this project on GitHub, choose **Actions** (turn it on if GitHub asks), **Windows
+app**, then **Run workflow**. When it finishes, download the app from the bottom of the
+run's page. The steps are in `.github/workflows/windows.yml`.
+
 ## Licence
 
 You can use, change and share this code under the [MIT licence](LICENSE).
